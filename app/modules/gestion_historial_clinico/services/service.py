@@ -182,7 +182,11 @@ def registrar_consulta_clinica(
 
     cita = None
     if datos.cita_id is not None:
+        from app.modules.gestion_agenda_citas.services import reservas
+        reservas.coordinar(db, oftalmologo.id, [historial.paciente_id])
         cita = agenda_repo.obtener_cita_por_id(db, datos.cita_id)
+        if cita is not None:
+            reservas.refrescar(db, cita)
         if cita is None:
             raise HTTPException(
                 status_code=404, detail="Cita no encontrada",

@@ -27,10 +27,16 @@ EXPECTED_VERSIONS = (
     "20261121000000",
     "20261122000000",
     "20261123000000",
+    "20261208000000",
 )
 # Baseline ledger required per supported source schema version. A tenant may
 # only be migrated from a version whose complete ledger baseline is present.
 BASELINE_LEDGER_VERSIONS = {
+    "v9-sprint5-revocacion-global-push": (
+        "20261007211200", "20261007211247", "20261019000000",
+        "20261031000000", "20261116000000", "20261117000000",
+        "20261121000000", "20261122000000", "20261123000000",
+    ),
     "v3-sprint3-cu26-cu27-cu29": (
         "20261007211200",
         "20261007211247",

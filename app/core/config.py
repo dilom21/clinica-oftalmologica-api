@@ -151,6 +151,20 @@ try:
 except Exception:
     APP_TIMEZONE = "America/La_Paz"
 
+
+def _lista_espera_entero(nombre: str, defecto: int, minimo: int, maximo: int) -> int:
+    try:
+        valor = int(os.getenv(nombre, str(defecto)))
+    except ValueError:
+        raise RuntimeError(f"{nombre} debe ser entero") from None
+    if not minimo <= valor <= maximo:
+        raise RuntimeError(f"{nombre} fuera de rango")
+    return valor
+
+
+LISTA_ESPERA_HORIZONTE_DIAS = _lista_espera_entero("LISTA_ESPERA_HORIZONTE_DIAS", 90, 1, 365)
+LISTA_ESPERA_OFERTA_MINUTOS = _lista_espera_entero("LISTA_ESPERA_OFERTA_MINUTOS", 15, 1, 60)
+
 # =========================================================
 # INTEGRACIÓN IA (DeepSeek) - OPCIONAL
 # Sin DEEPSEEK_API_KEY la aplicación inicia normalmente; solo los endpoints

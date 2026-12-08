@@ -1,5 +1,5 @@
 {
-  "schema_version": "v9-sprint5-revocacion-global-push",
+  "schema_version": "v10-sprint5-lista-espera",
   "runner_version": "tenant-migrator-v2",
   "allowed_source_schema_versions": [
     "v3-sprint3-cu26-cu27-cu29",
@@ -7,7 +7,8 @@
     "v5-sprint4-cu36",
     "v6-sprint4-cu36",
     "v7-sprint5-notificaciones-push",
-    "v8-sprint5-worker-fcm-push"
+    "v8-sprint5-worker-fcm-push",
+    "v9-sprint5-revocacion-global-push"
   ],
   "external_migrations": [
     {
@@ -24,8 +25,8 @@
   ],
   "supporting_files": {
     "bootstrap": "bootstrap_ledger.sql",
-    "preflight": "000_preflight_cu3c5.sql",
-    "verification": "999_verify_cu3c5.sql"
+    "preflight": "000_preflight_lista_espera.sql",
+    "verification": "999_verify_lista_espera.sql"
   },
   "migrations": [
     {
@@ -92,6 +93,13 @@
       "name": "cu3c52_revocacion_global_push",
       "path": "versions/20261123000000_cu3c52_revocacion_global_push.sql",
       "sha256": "8121316a6ef3b8bfc37e71daa4d555bbcdac26539eb50af81d0adebc94fd73ef",
+      "transaction": "runner"
+    },
+    {
+      "version": "20261208000000",
+      "name": "lista_espera",
+      "path": "versions/20261208000000_lista_espera.sql",
+      "sha256": "8f5a521b1544a9ddccf2990228ec2753ecc2c38d9b282a2b101f02b409531376",
       "transaction": "runner"
     }
   ]

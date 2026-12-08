@@ -61,6 +61,10 @@ def manifest_schema_version() -> str:
 # is only stamped with the current version after these exist and the bundle
 # verification SQL passes; without them the tenant must not claim v6.
 CU36_SCHEMA_MARKERS = {
+    "20261121000000": ("public.dispositivo_push", "public.notificacion", "public.notificacion_entrega", "public.preferencia_notificacion", "public.cita_evento"),
+    "20261122000000": ("public.notificacion_entrega.lease_token",),
+    "20261123000000": ("public.dispositivo_push_revocacion",),
+    "20261208000000": ("public.lista_espera", "public.vacante_cita", "public.oferta_cita"),
     "20261116000000": ("public.pago_ajuste", "public.pago_ajuste_detalle"),
     "20261117000000": ("public.stripe_webhook_huerfano",),
 }
@@ -528,6 +532,17 @@ COMMIT;
         )
 
     def _missing_tables(self, target_database: str, tables: tuple[str, ...]) -> list[str]:
+        columns = [marker for marker in tables if marker.count(".") == 2]
+        if columns:
+            missing = []
+            for marker in columns:
+                schema, table, column = marker.split(".")
+                for identifier in (schema, table, column):
+                    validate_table_identifier(identifier)
+                exists = self._psql(target_database, "SELECT count(*) FROM information_schema.columns WHERE table_schema=" + _sql_literal(schema) + " AND table_name=" + _sql_literal(table) + " AND column_name=" + _sql_literal(column)).strip()
+                if exists != "1":
+                    missing.append(marker)
+            return missing + self._missing_tables(target_database, tuple(t for t in tables if t not in columns))
         validate_database_identifier(target_database)
         if not tables:
             return []

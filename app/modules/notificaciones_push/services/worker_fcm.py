@@ -209,6 +209,22 @@ def _procesar_una(
     intentos_previos = int(entrega.intentos or 0)
 
     notificacion = db.get(Notificacion, notificacion_id)
+    if notificacion is not None and isinstance(notificacion.datos, dict) and "oferta_id" in notificacion.datos:
+        from app.modules.gestion_agenda_citas.models.lista_espera import OfertaCita, ListaEspera, VacanteCita
+        from app.modules.gestion_agenda_citas.models.models import Oftalmologo
+        from app.modules.gestion_agenda_citas.services.lista_espera import utc
+        ident = notificacion.datos["oferta_id"]
+        oferta = db.get(OfertaCita, ident) if type(ident) is int and ident > 0 else None
+        solicitud = db.get(ListaEspera, oferta.lista_espera_id) if oferta else None
+        vacante = db.get(VacanteCita, oferta.vacante_cita_id) if oferta else None
+        medico = db.get(Oftalmologo, vacante.oftalmologo_id) if vacante else None
+        paciente_oferta = db.get(Paciente, solicitud.paciente_id) if solicitud else None
+        cuenta = db.get(Usuario, paciente_oferta.usuario_id) if paciente_oferta and paciente_oferta.usuario_id else None
+        if not (oferta and oferta.estado == "PENDIENTE" and utc(oferta.fecha_expiracion) > ahora
+                and vacante and vacante.estado == "ABIERTA" and medico and medico.estado
+                and solicitud.estado == "ACTIVA" and paciente_oferta and paciente_oferta.estado
+                and cuenta and cuenta.estado and cuenta.id == notificacion.usuario_id):
+            notificacion.cancelada_en = ahora
     dispositivo = db.get(DispositivoPush, dispositivo_id)
     preferencia = (
         repo_preferencias.obtener_por_usuario(db, notificacion.usuario_id)

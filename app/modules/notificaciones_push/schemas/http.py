@@ -31,6 +31,7 @@ CLAVES_DATOS_PERMITIDAS = frozenset({
     "seccion",
     "accion",
     "cita_id",
+    "oferta_id",
 })
 
 _LONGITUD_MAXIMA_VALOR_NAVEGACION = 200

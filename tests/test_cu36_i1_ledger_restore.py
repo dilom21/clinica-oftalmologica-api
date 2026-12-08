@@ -147,7 +147,11 @@ EXPECTED = {
         },
         **EXTERNAL,
     },
-    "v9-sprint5-revocacion-global-push": lambda: {**REGULAR, **EXTERNAL},
+    "v9-sprint5-revocacion-global-push": lambda: {
+        **{version: REGULAR[version] for version in BASELINE_LEDGER_VERSIONS["v9-sprint5-revocacion-global-push"]},
+        **EXTERNAL,
+    },
+    "v10-sprint5-lista-espera": lambda: {**REGULAR, **EXTERNAL},
 }
 
 
@@ -171,13 +175,14 @@ def test_expected_ledgers_are_distinct_and_monotonic():
         set(EXPECTED["v7-sprint5-notificaciones-push"]()),
         set(EXPECTED["v8-sprint5-worker-fcm-push"]()),
         set(EXPECTED["v9-sprint5-revocacion-global-push"]()),
+        set(EXPECTED["v10-sprint5-lista-espera"]()),
     ]
     for previous, following in zip(ordered, ordered[1:]):
         assert previous < following
 
 
 def test_expected_ledger_covers_all_manifest_migrations():
-    actual = EXPECTED["v9-sprint5-revocacion-global-push"]()
+    actual = EXPECTED["v10-sprint5-lista-espera"]()
     assert set(actual) == set(REGULAR) | set(EXTERNAL)
     assert actual == {**REGULAR, **EXTERNAL}
 

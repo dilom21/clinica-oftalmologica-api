@@ -121,6 +121,8 @@ def consultar_disponibilidad(
     db: Session,
     oftalmologo_id: int,
     fecha: date,
+    *,
+    reserva_propia: int | None = None,
 ) -> DisponibilidadRespuesta:
     oftalmologo = _obtener_oftalmologo_activo(db, oftalmologo_id)
     dia_semana = obtener_dia_semana(fecha)
@@ -167,6 +169,9 @@ def consultar_disponibilidad(
         (cita.hora_inicio, cita.hora_fin)
         for cita in citas
     ]
+    from app.modules.gestion_agenda_citas.repositories.lista_espera import vacantes_abiertas
+    ocupaciones += [(v.hora_inicio, v.hora_fin) for v in vacantes_abiertas(
+        db, oftalmologo_id, fecha, excluir=reserva_propia)]
 
     intervalos_disponibles = [
         IntervaloHorarioRespuesta(

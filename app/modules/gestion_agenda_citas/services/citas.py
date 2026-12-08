@@ -1,5 +1,10 @@
 from datetime import date, datetime, time, timedelta
 
+from app.modules.gestion_agenda_citas.services import reservas
+from app.core.time import fecha_local_aplicacion
+from app.core.config import APP_TIMEZONE
+from zoneinfo import ZoneInfo
+
 from fastapi import HTTPException
 from sqlalchemy.orm import Session
 
@@ -87,7 +92,7 @@ def _calcular_hora_fin(hora_inicio: time) -> time:
 
 
 def _validar_fecha_no_pasada(fecha: date) -> None:
-    if fecha < date.today():
+    if fecha < fecha_local_aplicacion():
         raise HTTPException(
             status_code=400,
             detail="La fecha de la cita no puede ser pasada",
@@ -148,6 +153,7 @@ def _intervalo_disponible_cu09(
     fecha: date,
     hora_inicio: time,
     hora_fin: time,
+    reserva_propia: int | None = None,
 ) -> bool:
     """Valida la disponibilidad de un intervalo con la lógica de CU09.
 
@@ -155,10 +161,13 @@ def _intervalo_disponible_cu09(
     activos y citas que ocupan horario; aquí solo se verifica que el tramo
     de la cita (DURACION_CITA_MINUTOS) quepa dentro de un turno libre real.
     """
+    if hora_inicio >= hora_fin:
+        return False
     disponibilidad = service_cu09.consultar_disponibilidad(
         db,
         oftalmologo_id,
         fecha,
+        **({"reserva_propia": reserva_propia} if reserva_propia is not None else {}),
     )
 
     if not disponibilidad.tiene_horario:
@@ -189,10 +198,11 @@ def _validar_estado_cita(estado: str) -> str:
     return normalizado
 
 
-def registrar_cita(
+def registrar_cita_interna(
     db: Session,
     datos,
     usuario,
+    *, reserva_propia=None, oferta_propia=None,
 ):
     """Registra una cita para un paciente con un oftalmólogo.
 
@@ -218,10 +228,19 @@ def registrar_cita(
         _obtener_paciente_activo(db, datos.paciente_id)
         paciente_id = datos.paciente_id
 
+    reservas.coordinar(db, datos.oftalmologo_id, [paciente_id])
+    _obtener_paciente_activo(db, paciente_id)
     oftalmologo = _obtener_oftalmologo_activo(db, datos.oftalmologo_id)
     _validar_fecha_no_pasada(datos.fecha)
 
+    if datos.hora_inicio.tzinfo is not None or datos.hora_inicio.second or datos.hora_inicio.microsecond:
+        raise HTTPException(400, "Use hora local con precisión de minutos")
+    if datos.fecha == fecha_local_aplicacion() and datos.hora_inicio <= datetime.now(ZoneInfo(APP_TIMEZONE)).time():
+        raise HTTPException(400, "La hora de la cita debe ser futura")
     hora_fin = _calcular_hora_fin(datos.hora_inicio)
+    if hora_fin <= datos.hora_inicio:
+        raise HTTPException(400, "La cita no puede cruzar medianoche")
+    reservas.validar_paciente_libre(db, paciente_id, datos.fecha, datos.hora_inicio, hora_fin, excluir_oferta=oferta_propia)
 
     if not _intervalo_disponible_cu09(
         db,
@@ -229,6 +248,7 @@ def registrar_cita(
         datos.fecha,
         datos.hora_inicio,
         hora_fin,
+        **({"reserva_propia": reserva_propia} if reserva_propia is not None else {}),
     ):
         raise HTTPException(
             status_code=409,
@@ -238,43 +258,49 @@ def registrar_cita(
             ),
         )
 
+    cita = repo.crear_cita(
+        db,
+        paciente_id=paciente_id,
+        oftalmologo_id=oftalmologo.id,
+        fecha=datos.fecha,
+        hora_inicio=datos.hora_inicio,
+        hora_fin=hora_fin,
+        motivo=datos.motivo,
+        observaciones=datos.observaciones,
+        estado=ESTADO_CITA_INICIAL,
+        canal=CANAL_MOVIL if es_paciente else CANAL_WEB,
+        creado_por_usuario_id=getattr(usuario, "id", None),
+    )
+
+    registrar_bitacora(
+        db=db,
+        usuario_id=getattr(usuario, "id", None),
+        accion=BITACORA_CREAR_CITA,
+        entidad_afectada=ENTIDAD_CITA,
+        id_registro_afectado=cita.id,
+        descripcion="Cita registrada",
+    )
+
+    # Fase 3C.4: evidencia estructurada + bandeja in-app, en la misma
+    # transaccion tenant. Si falla, el except hace rollback de la cita.
+    eventos_cita_notificaciones.registrar_evento_cita_creada(
+        db,
+        cita,
+        usuario,
+    )
+
+
+    return cita
+
+
+
+def registrar_cita(db: Session, datos, usuario):
+    """Entrada pública CU10; una sola confirmación, comportamiento conservado."""
     try:
-        cita = repo.crear_cita(
-            db,
-            paciente_id=paciente_id,
-            oftalmologo_id=oftalmologo.id,
-            fecha=datos.fecha,
-            hora_inicio=datos.hora_inicio,
-            hora_fin=hora_fin,
-            motivo=datos.motivo,
-            observaciones=datos.observaciones,
-            estado=ESTADO_CITA_INICIAL,
-            canal=CANAL_MOVIL if es_paciente else CANAL_WEB,
-            creado_por_usuario_id=getattr(usuario, "id", None),
-        )
-
-        registrar_bitacora(
-            db=db,
-            usuario_id=getattr(usuario, "id", None),
-            accion=BITACORA_CREAR_CITA,
-            entidad_afectada=ENTIDAD_CITA,
-            id_registro_afectado=cita.id,
-            descripcion="Cita registrada",
-        )
-
-        # Fase 3C.4: evidencia estructurada + bandeja in-app, en la misma
-        # transaccion tenant. Si falla, el except hace rollback de la cita.
-        eventos_cita_notificaciones.registrar_evento_cita_creada(
-            db,
-            cita,
-            usuario,
-        )
-
+        cita = registrar_cita_interna(db, datos, usuario)
         db.commit()
         db.refresh(cita)
-
         return cita
-
     except Exception:
         db.rollback()
         raise
@@ -366,6 +392,8 @@ def reprogramar_cita(
     disponibilidad con la lógica de CU09 antes de actualizar.
     """
     cita = _obtener_cita(db, cita_id)
+    reservas.coordinar(db, cita.oftalmologo_id, [cita.paciente_id])
+    reservas.refrescar(db, cita)
 
     if _es_paciente(usuario):
         paciente_autenticado = _obtener_paciente_autenticado(db, usuario)
@@ -403,6 +431,7 @@ def reprogramar_cita(
         _validar_fecha_no_pasada(nueva_fecha)
         nueva_hora_fin = _calcular_hora_fin(nueva_hora_inicio)
 
+        reservas.validar_paciente_libre(db, cita.paciente_id, nueva_fecha, nueva_hora_inicio, nueva_hora_fin, excluir_cita=cita.id)
         if not _intervalo_disponible_cu09(
             db,
             cita.oftalmologo_id,
@@ -422,6 +451,8 @@ def reprogramar_cita(
 
     fecha_anterior = cita.fecha
     hora_anterior = cita.hora_inicio
+    fin_anterior = cita.hora_fin
+    ocupaba = cita.estado != ESTADO_CITA_CANCELADA
     hubo_cambio_agenda = (
         fecha_anterior != nueva_fecha
         or hora_anterior != nueva_hora_inicio
@@ -451,7 +482,7 @@ def reprogramar_cita(
         # cambiar motivo u observaciones no es una reprogramacion. El estado
         # nunca cambia aqui, por lo que no se emite un evento de estado.
         if hubo_cambio_agenda:
-            eventos_cita_notificaciones.registrar_evento_cita_reprogramada(
+            evento = eventos_cita_notificaciones.registrar_evento_cita_reprogramada(
                 db,
                 cita,
                 fecha_anterior=fecha_anterior,
@@ -461,6 +492,9 @@ def reprogramar_cita(
                 usuario=usuario,
             )
 
+        if hubo_cambio_agenda:
+            from app.modules.gestion_agenda_citas.services.lista_espera import registrar_liberacion
+            registrar_liberacion(db, cita, evento, fecha_anterior, hora_anterior, fin_anterior, ocupaba=ocupaba)
         db.commit()
         db.refresh(cita)
 
@@ -483,6 +517,8 @@ def cambiar_estado_cita(
     estados (CONFIRMADA, EN_ESPERA, ATENDIDA, etc.).
     """
     cita = _obtener_cita(db, cita_id)
+    reservas.coordinar(db, cita.oftalmologo_id, [cita.paciente_id])
+    reservas.refrescar(db, cita)
     estado_normalizado = _validar_estado_cita(estado)
 
     if _es_paciente(usuario):
@@ -501,6 +537,10 @@ def cambiar_estado_cita(
     if cita.estado == estado_normalizado:
         return cita
 
+    if cita.estado == ESTADO_CITA_CANCELADA and estado_normalizado != ESTADO_CITA_CANCELADA:
+        reservas.validar_paciente_libre(db, cita.paciente_id, cita.fecha, cita.hora_inicio, cita.hora_fin, excluir_cita=cita.id)
+        if not _intervalo_disponible_cu09(db, cita.oftalmologo_id, cita.fecha, cita.hora_inicio, cita.hora_fin):
+            raise HTTPException(409, "No se puede reactivar: horario no disponible")
     estado_anterior = cita.estado
 
     try:
@@ -522,7 +562,7 @@ def cambiar_estado_cita(
         )
 
         # Fase 3C.4: cambio efectivo de estado (no-op ya retorno arriba).
-        eventos_cita_notificaciones.registrar_evento_cita_estado(
+        evento = eventos_cita_notificaciones.registrar_evento_cita_estado(
             db,
             cita,
             estado_anterior=estado_anterior,
@@ -530,6 +570,9 @@ def cambiar_estado_cita(
             usuario=usuario,
         )
 
+        if estado_normalizado == ESTADO_CITA_CANCELADA:
+            from app.modules.gestion_agenda_citas.services.lista_espera import registrar_liberacion
+            registrar_liberacion(db, cita, evento, cita.fecha, cita.hora_inicio, cita.hora_fin, ocupaba=estado_anterior != ESTADO_CITA_CANCELADA)
         db.commit()
         db.refresh(cita)
 
@@ -550,6 +593,8 @@ def cancelar_cita(
     Un paciente solo puede cancelar citas propias.
     """
     cita = _obtener_cita(db, cita_id)
+    reservas.coordinar(db, cita.oftalmologo_id, [cita.paciente_id])
+    reservas.refrescar(db, cita)
 
     if _es_paciente(usuario):
         paciente_autenticado = _obtener_paciente_autenticado(db, usuario)
@@ -582,7 +627,7 @@ def cancelar_cita(
 
         # Fase 3C.4: la cancelacion es un cambio de estado efectivo y no debe
         # quedar como camino de escritura sin evento.
-        eventos_cita_notificaciones.registrar_evento_cita_estado(
+        evento = eventos_cita_notificaciones.registrar_evento_cita_estado(
             db,
             cita,
             estado_anterior=estado_anterior,
@@ -590,6 +635,9 @@ def cancelar_cita(
             usuario=usuario,
         )
 
+        if True:
+            from app.modules.gestion_agenda_citas.services.lista_espera import registrar_liberacion
+            registrar_liberacion(db, cita, evento, cita.fecha, cita.hora_inicio, cita.hora_fin, ocupaba=estado_anterior != ESTADO_CITA_CANCELADA)
         db.commit()
         db.refresh(cita)
 

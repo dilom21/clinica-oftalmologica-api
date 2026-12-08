@@ -918,7 +918,7 @@ def test_manifiesto_integra_la_migracion_3c2():
     from app.modules.administracion_saas.tenant_migrator import load_bundle
 
     bundle = load_bundle(MIGRATION_ROOT)
-    assert bundle.schema_version == "v9-sprint5-revocacion-global-push"
+    assert bundle.schema_version == "v10-sprint5-lista-espera"
     cu3c2 = next(
         item for item in bundle.migrations if item.version == "20261121000000"
     )
@@ -930,7 +930,7 @@ def test_manifiesto_integra_la_migracion_3c2():
         item for item in bundle.migrations if item.version == "20261123000000"
     )
     assert cu3c52.name == "cu3c52_revocacion_global_push"
-    ultima = bundle.migrations[-1]
+    ultima = next(item for item in bundle.migrations if item.version == "20261123000000")
     assert ultima.version == "20261123000000"
     assert ultima.name == "cu3c52_revocacion_global_push"
     assert "v7-sprint5-notificaciones-push" in bundle.allowed_source_schema_versions
@@ -938,8 +938,8 @@ def test_manifiesto_integra_la_migracion_3c2():
     nombres = [nombre for nombre, _ in bundle.supporting_checksums]
     assert nombres == [
         "bootstrap_ledger.sql",
-        "000_preflight_cu3c5.sql",
-        "999_verify_cu3c5.sql",
+        "000_preflight_lista_espera.sql",
+        "999_verify_lista_espera.sql",
     ]
 
 

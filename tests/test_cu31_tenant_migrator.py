@@ -155,9 +155,9 @@ def test_manifest_has_exact_approved_order_and_valid_checksums(bundle):
     assert [item.version for item in bundle.migrations] == [
         "20261007211200", "20261007211247", "20261019000000",
         "20261031000000", "20261116000000", "20261117000000",
-        "20261121000000", "20261122000000", "20261123000000",
+        "20261121000000", "20261122000000", "20261123000000", "20261208000000",
     ]
-    assert bundle.schema_version == "v9-sprint5-revocacion-global-push"
+    assert bundle.schema_version == "v10-sprint5-lista-espera"
     assert bundle.allowed_source_schema_versions == (
         "v3-sprint3-cu26-cu27-cu29",
         "v4-sprint3-cu32-cu33",
@@ -165,6 +165,7 @@ def test_manifest_has_exact_approved_order_and_valid_checksums(bundle):
         "v6-sprint4-cu36",
         "v7-sprint5-notificaciones-push",
         "v8-sprint5-worker-fcm-push",
+        "v9-sprint5-revocacion-global-push",
     )
     assert [item.version for item in bundle.external_migrations] == [
         "20261024150000",
@@ -234,7 +235,7 @@ def test_supporting_sql_change_invalidates_confirmed_plan(bundle):
         bundle,
         verification_sql=bundle.verification_sql + "\n-- changed\n",
         supporting_checksums=tuple(
-            (name, "f" * 64 if name == "999_verify_cu3c5.sql" else checksum)
+            (name, "f" * 64 if name == "999_verify_lista_espera.sql" else checksum)
             for name, checksum in bundle.supporting_checksums
         ),
     )
@@ -260,7 +261,7 @@ def test_complete_execution_orders_migrations_verification_and_version(bundle):
     assert apply_events == [
         "apply:20261031000000", "apply:20261116000000",
         "apply:20261117000000", "apply:20261121000000",
-        "apply:20261122000000", "apply:20261123000000",
+        "apply:20261122000000", "apply:20261123000000", "apply:20261208000000",
     ]
     assert events.index("verify") < events.index("version:tenant_alpha")
     assert "bootstrap" not in events
@@ -268,9 +269,9 @@ def test_complete_execution_orders_migrations_verification_and_version(bundle):
     assert events[-2:] == ["unlock", "close"]
     assert result.applied == (
         "20261031000000", "20261116000000", "20261117000000",
-        "20261121000000", "20261122000000", "20261123000000",
+        "20261121000000", "20261122000000", "20261123000000", "20261208000000",
     )
-    assert control.updates == [("tenant_alpha", "v9-sprint5-revocacion-global-push")]
+    assert control.updates == [("tenant_alpha", "v10-sprint5-lista-espera")]
 
 
 def test_historical_table_change_blocks_version_update(bundle):
@@ -302,7 +303,7 @@ def test_resume_skips_confirmed_versions_without_duplicates(bundle):
 
     assert result.skipped == tuple(item.version for item in bundle.migrations[:2])
     assert result.applied == tuple(item.version for item in bundle.migrations[2:])
-    assert len(database.entries) == 9
+    assert len(database.entries) == len(bundle.migrations)
 
 
 def test_failure_keeps_committed_ledger_and_resume_continues(bundle):
@@ -325,9 +326,9 @@ def test_failure_keeps_committed_ledger_and_resume_continues(bundle):
     assert result.applied == (
         "20261019000000", "20261031000000", "20261116000000",
         "20261117000000", "20261121000000", "20261122000000",
-        "20261123000000",
+        "20261123000000", "20261208000000",
     )
-    assert len(database.entries) == 9
+    assert len(database.entries) == len(bundle.migrations)
 
 
 def test_state_change_after_plan_is_detected_under_lock(bundle):

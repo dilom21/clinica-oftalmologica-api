@@ -28,6 +28,7 @@ from app.modules.ia_predictiva.api.router import router as ia_predictiva_router
 from app.modules.notificaciones_push.api.router import (
     router as notificaciones_push_router,
 )
+from app.modules.gestion_agenda_citas.api.lista_espera import router as lista_espera_router
 
 app = FastAPI(
     title="API Clínica Oftalmológica",
@@ -54,6 +55,7 @@ app.add_middleware(
 app.include_router(seguridad_router)
 app.include_router(pacientes_router)
 app.include_router(agenda_router)
+app.include_router(lista_espera_router)
 app.include_router(historial_clinico_router)
 app.include_router(pagos_router)
 app.include_router(reportes_router)

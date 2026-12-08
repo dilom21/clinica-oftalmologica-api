@@ -430,6 +430,10 @@ def ejecutar_ciclo_tenant(
 
         # 3. Productor de recordatorios. Confirma su lote atomico antes de que
         #    el worker reclame las entregas creadas.
+        from app.modules.gestion_agenda_citas.repositories.lista_espera import habilitada
+        from app.modules.gestion_agenda_citas.services.lista_espera import procesar_tenant
+        if habilitada(sesiones.db):
+            procesar_tenant(sesiones.db)
         if config.recordatorios is not None:
             resultado.recordatorios = generar_recordatorios(
                 sesiones.db, politica=config.recordatorios, reloj=reloj,

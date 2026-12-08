@@ -1,5 +1,6 @@
 from datetime import date, datetime
 from types import SimpleNamespace
+from app.modules.gestion_agenda_citas.services import reservas
 
 from fastapi import HTTPException
 from sqlalchemy.orm import Session
@@ -195,6 +196,7 @@ def _validar_cobertura_citas_futuras(
     Las citas CANCELADA no ocupan horario (misma regla que CU09).
     No se cancelan ni reprograman citas: eso corresponde a CU10.
     """
+    reservas.validar_cobertura(db, oftalmologo_id, horarios_resultantes)
     citas = repo.obtener_citas_futuras_por_oftalmologo(
         db,
         oftalmologo_id,
@@ -250,6 +252,7 @@ def _validar_bloqueo_contra_agenda(
     excluir_id: int | None = None,
 ) -> None:
     """Valida un bloqueo contra horario activo, otros bloqueos y citas."""
+    reservas.validar_bloqueo(db, oftalmologo_id, fecha, hora_inicio, hora_fin)
     dia_semana = fecha.isoweekday()
     horarios = repo.obtener_horarios_por_oftalmologo_y_dia(
         db,
@@ -362,6 +365,7 @@ def crear_horario(
     datos,
     usuario,
 ):
+    reservas.coordinar(db, oftalmologo_id)
     oftalmologo = _obtener_oftalmologo_activo(db, oftalmologo_id)
     _autorizar_configuracion(usuario, oftalmologo)
 
@@ -409,6 +413,7 @@ def actualizar_horario(
     datos,
     usuario,
 ):
+    reservas.coordinar(db, oftalmologo_id)
     oftalmologo = _obtener_oftalmologo_activo(db, oftalmologo_id)
     _autorizar_configuracion(usuario, oftalmologo)
 
@@ -487,6 +492,7 @@ def cambiar_estado_horario(
     estado: bool,
     usuario,
 ):
+    reservas.coordinar(db, oftalmologo_id)
     oftalmologo = _obtener_oftalmologo_activo(db, oftalmologo_id)
     _autorizar_configuracion(usuario, oftalmologo)
 
@@ -554,6 +560,7 @@ def crear_bloqueo(
     datos,
     usuario,
 ):
+    reservas.coordinar(db, oftalmologo_id)
     oftalmologo = _obtener_oftalmologo_activo(db, oftalmologo_id)
     _autorizar_configuracion(usuario, oftalmologo)
 
@@ -603,6 +610,7 @@ def actualizar_bloqueo(
     datos,
     usuario,
 ):
+    reservas.coordinar(db, oftalmologo_id)
     oftalmologo = _obtener_oftalmologo_activo(db, oftalmologo_id)
     _autorizar_configuracion(usuario, oftalmologo)
 
@@ -665,6 +673,7 @@ def cambiar_estado_bloqueo(
     estado: bool,
     usuario,
 ):
+    reservas.coordinar(db, oftalmologo_id)
     oftalmologo = _obtener_oftalmologo_activo(db, oftalmologo_id)
     _autorizar_configuracion(usuario, oftalmologo)
 
