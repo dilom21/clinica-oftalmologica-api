@@ -61,6 +61,10 @@ def manifest_schema_version() -> str:
 # is only stamped with the current version after these exist and the bundle
 # verification SQL passes; without them the tenant must not claim v6.
 CU36_SCHEMA_MARKERS = {
+    "20261209000000": (
+        "public.examen_oftalmologico.tipo_registro", "public.medicion_oftalmologica",
+        "public.medicion_operacion", "public.medicion_operacion_registro",
+    ),
     "20261121000000": ("public.dispositivo_push", "public.notificacion", "public.notificacion_entrega", "public.preferencia_notificacion", "public.cita_evento"),
     "20261122000000": ("public.notificacion_entrega.lease_token",),
     "20261123000000": ("public.dispositivo_push_revocacion",),

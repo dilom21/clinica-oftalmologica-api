@@ -1,5 +1,5 @@
 {
-  "schema_version": "v10-sprint5-lista-espera",
+  "schema_version": "v11-sprint5-mediciones-oftalmologicas",
   "runner_version": "tenant-migrator-v2",
   "allowed_source_schema_versions": [
     "v3-sprint3-cu26-cu27-cu29",
@@ -8,7 +8,8 @@
     "v6-sprint4-cu36",
     "v7-sprint5-notificaciones-push",
     "v8-sprint5-worker-fcm-push",
-    "v9-sprint5-revocacion-global-push"
+    "v9-sprint5-revocacion-global-push",
+    "v10-sprint5-lista-espera"
   ],
   "external_migrations": [
     {
@@ -25,8 +26,14 @@
   ],
   "supporting_files": {
     "bootstrap": "bootstrap_ledger.sql",
-    "preflight": "000_preflight_lista_espera.sql",
-    "verification": "999_verify_lista_espera.sql"
+    "preflight": [
+      "000_preflight_lista_espera.sql",
+      "000_preflight_mediciones.sql"
+    ],
+    "verification": [
+      "999_verify_lista_espera.sql",
+      "999_verify_mediciones.sql"
+    ]
   },
   "migrations": [
     {
@@ -100,6 +107,13 @@
       "name": "lista_espera",
       "path": "versions/20261208000000_lista_espera.sql",
       "sha256": "8f5a521b1544a9ddccf2990228ec2753ecc2c38d9b282a2b101f02b409531376",
+      "transaction": "runner"
+    },
+    {
+      "version": "20261209000000",
+      "name": "mediciones_oftalmologicas",
+      "path": "versions/20261209000000_mediciones_oftalmologicas.sql",
+      "sha256": "7dbd62e5d9a816c70c0cb70ad6004f7a32d5111b4bc48b670da1f8e3c9407995",
       "transaction": "runner"
     }
   ]

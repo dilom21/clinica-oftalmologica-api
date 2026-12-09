@@ -10,6 +10,7 @@ from app.core.dependencies import (
     requerir_permiso,
 )
 from app.modules.gestion_historial_clinico.api.controles import router as controles_router
+from app.modules.gestion_historial_clinico.api.mediciones import router as mediciones_router
 from app.modules.gestion_historial_clinico.api.servicios_realizados import (
     router as servicios_realizados_router,
 )
@@ -45,6 +46,7 @@ router = APIRouter(
     tags=["Historial Clínico"]
 )
 
+router.include_router(mediciones_router)
 router.include_router(controles_router)
 router.include_router(servicios_realizados_router)
 

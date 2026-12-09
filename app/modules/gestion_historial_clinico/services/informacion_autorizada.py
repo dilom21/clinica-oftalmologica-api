@@ -27,11 +27,7 @@ from app.modules.gestion_pacientes.repositories.repository import (
 from app.modules.gestion_usuarios_seguridad.models.models import Usuario
 
 
-def consultar_informacion_clinica_autorizada(
-    db: Session,
-    usuario: Usuario,
-) -> InformacionClinicaAutorizadaRespuesta:
-    """Resuelve el paciente desde el usuario autenticado, nunca desde el cliente."""
+def resolver_paciente_autorizado(db: Session, usuario: Usuario):
     rol = getattr(usuario, "rol", None)
     if (
         rol is None
@@ -55,6 +51,15 @@ def consultar_informacion_clinica_autorizada(
             detail="El perfil de paciente está inactivo",
         )
 
+    return paciente
+
+
+def consultar_informacion_clinica_autorizada(
+    db: Session,
+    usuario: Usuario,
+) -> InformacionClinicaAutorizadaRespuesta:
+    """Resuelve el paciente desde el usuario autenticado, nunca desde el cliente."""
+    paciente = resolver_paciente_autorizado(db, usuario)
     historial, consultas, diagnosticos, controles = (
         repo.obtener_informacion_clinica_autorizada(db, paciente.id)
     )

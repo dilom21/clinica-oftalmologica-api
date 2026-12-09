@@ -160,7 +160,7 @@ def _ddl():
             nombre_examen VARCHAR(150) NOT NULL,
             fecha_solicitud TIMESTAMP NOT NULL,
             observaciones TEXT, estado BOOLEAN NOT NULL
-        )""",
+        , tipo_registro VARCHAR(32) NOT NULL DEFAULT 'GENERAL')""",
         """CREATE TABLE resultado_examen (
             id INTEGER PRIMARY KEY, examen_id INTEGER NOT NULL
                 REFERENCES examen_oftalmologico(id) ON DELETE CASCADE,
@@ -257,7 +257,7 @@ def _crear_esquema(engine):
             (1, 100, 'Lentes', NULL, NULL, NULL, 1)"""
         )
         conn.exec_driver_sql(
-            """INSERT INTO examen_oftalmologico VALUES
+            """INSERT INTO examen_oftalmologico (id, consulta_clinica_id, nombre_examen, fecha_solicitud, observaciones, estado) VALUES
             (1000, 100, 'Tonometría', '2026-09-03 10:00', NULL, 1),
             (1001, 100, 'Examen inactivo', '2026-09-03 11:00', NULL, 0),
             (1002, 100, 'Agudeza visual', '2026-09-04 10:00', 'Sin lentes', 1),

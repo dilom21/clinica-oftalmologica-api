@@ -483,6 +483,7 @@ def listar_examenes_por_consulta(db: Session, consulta_clinica_id: int):
         .where(
             ExamenOftalmologico.consulta_clinica_id == consulta_clinica_id,
             ExamenOftalmologico.estado.is_(True),
+            ExamenOftalmologico.tipo_registro == "GENERAL",
         )
         .order_by(
             ExamenOftalmologico.fecha_solicitud.desc(),
@@ -507,6 +508,7 @@ def obtener_examen_activo_por_id(db: Session, examen_id: int):
         .where(
             ExamenOftalmologico.id == examen_id,
             ExamenOftalmologico.estado.is_(True),
+            ExamenOftalmologico.tipo_registro == "GENERAL",
         )
         .execution_options(populate_existing=True)
     )

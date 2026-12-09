@@ -924,11 +924,11 @@ def test_manifiesto_declara_v9_y_no_aplicado():
     )
 
     bundle = load_bundle(MIGRACIONES)
-    assert bundle.schema_version == "v10-sprint5-lista-espera"
+    assert bundle.schema_version == "v11-sprint5-mediciones-oftalmologicas"
     ultima = next(item for item in bundle.migrations if item.version == "20261123000000")
     assert ultima.version == "20261123000000"
     assert ultima.name == "cu3c52_revocacion_global_push"
-    assert EXPECTED_VERSIONS[-2:] == ("20261123000000", "20261208000000")
+    assert EXPECTED_VERSIONS[-3:] == ("20261123000000", "20261208000000", "20261209000000")
     assert "v8-sprint5-worker-fcm-push" in bundle.allowed_source_schema_versions
 
 

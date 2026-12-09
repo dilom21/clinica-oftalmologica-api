@@ -918,7 +918,7 @@ def test_manifiesto_integra_la_migracion_3c2():
     from app.modules.administracion_saas.tenant_migrator import load_bundle
 
     bundle = load_bundle(MIGRATION_ROOT)
-    assert bundle.schema_version == "v10-sprint5-lista-espera"
+    assert bundle.schema_version == "v11-sprint5-mediciones-oftalmologicas"
     cu3c2 = next(
         item for item in bundle.migrations if item.version == "20261121000000"
     )
@@ -939,7 +939,9 @@ def test_manifiesto_integra_la_migracion_3c2():
     assert nombres == [
         "bootstrap_ledger.sql",
         "000_preflight_lista_espera.sql",
+        "000_preflight_mediciones.sql",
         "999_verify_lista_espera.sql",
+        "999_verify_mediciones.sql",
     ]
 
 

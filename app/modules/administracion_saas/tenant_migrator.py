@@ -28,10 +28,16 @@ EXPECTED_VERSIONS = (
     "20261122000000",
     "20261123000000",
     "20261208000000",
+    "20261209000000",
 )
 # Baseline ledger required per supported source schema version. A tenant may
 # only be migrated from a version whose complete ledger baseline is present.
 BASELINE_LEDGER_VERSIONS = {
+    "v10-sprint5-lista-espera": (
+        "20261007211200", "20261007211247", "20261019000000", "20261031000000",
+        "20261116000000", "20261117000000", "20261121000000", "20261122000000",
+        "20261123000000", "20261208000000",
+    ),
     "v9-sprint5-revocacion-global-push": (
         "20261007211200", "20261007211247", "20261019000000",
         "20261031000000", "20261116000000", "20261117000000",
@@ -417,20 +423,21 @@ def load_bundle(root: Path) -> MigrationBundle:
     bootstrap_name = support.get("bootstrap", "bootstrap_ledger.sql")
     preflight_name = support.get("preflight", "000_preflight_cu31.sql")
     verification_name = support.get("verification", "999_verify_cu31.sql")
-    for field, value in (
-        ("bootstrap", bootstrap_name),
-        ("preflight", preflight_name),
-        ("verification", verification_name),
-    ):
-        _require_string(value, f"supporting_files.{field}")
+    def read_support(field, value):
+        names = value if isinstance(value, list) else [value]
+        if not names or not all(isinstance(name, str) and name.strip() for name in names):
+            raise ManifestError(f"supporting_files.{field} is invalid")
+        if len(set(names)) != len(names):
+            raise ManifestError(f"supporting_files.{field} has repeated files")
+        scripts = [(name, *read_guarded(name, read_only=True)) for name in names]
+        return "\n".join(sql for _, sql, _ in scripts), tuple(
+            (name, checksum) for name, _, checksum in scripts
+        )
 
+    _require_string(bootstrap_name, "supporting_files.bootstrap")
     bootstrap_sql, bootstrap_checksum = read_guarded(bootstrap_name)
-    preflight_sql, preflight_checksum = read_guarded(
-        preflight_name, read_only=True,
-    )
-    verification_sql, verification_checksum = read_guarded(
-        verification_name, read_only=True,
-    )
+    preflight_sql, preflight_checksums = read_support("preflight", preflight_name)
+    verification_sql, verification_checksums = read_support("verification", verification_name)
 
     return MigrationBundle(
         schema_version=schema_version,
@@ -441,8 +448,8 @@ def load_bundle(root: Path) -> MigrationBundle:
         verification_sql=verification_sql,
         supporting_checksums=(
             (bootstrap_name, bootstrap_checksum),
-            (preflight_name, preflight_checksum),
-            (verification_name, verification_checksum),
+            *preflight_checksums,
+            *verification_checksums,
         ),
         allowed_source_schema_versions=allowed_source_schema_versions,
         external_migrations=tuple(external_migrations),

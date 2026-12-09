@@ -40,7 +40,10 @@ def obtener_informacion_clinica_autorizada(db: Session, paciente_id: int):
                 ConsultaClinica.recetas.and_(Receta.estado.is_(True))
             ).selectinload(Receta.detalles),
             selectinload(
-                ConsultaClinica.examenes.and_(ExamenOftalmologico.estado.is_(True))
+                ConsultaClinica.examenes.and_(
+                    ExamenOftalmologico.estado.is_(True),
+                    ExamenOftalmologico.tipo_registro == "GENERAL",
+                )
             ).selectinload(
                 ExamenOftalmologico.resultados.and_(ResultadoExamen.estado.is_(True))
             ),

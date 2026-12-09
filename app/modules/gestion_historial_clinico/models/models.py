@@ -249,6 +249,8 @@ class DetalleReceta(Base):
 class ExamenOftalmologico(Base):
     __tablename__ = "examen_oftalmologico"
 
+    tipo_registro: Mapped[str] = mapped_column(String(32), nullable=False, server_default="GENERAL")
+
     id: Mapped[int] = mapped_column(BigInteger, primary_key=True)
     consulta_clinica_id: Mapped[int] = mapped_column(
         BigInteger,

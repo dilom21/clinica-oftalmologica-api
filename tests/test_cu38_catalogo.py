@@ -95,8 +95,8 @@ CREATE TABLE examen_oftalmologico (
     id INTEGER PRIMARY KEY,
     consulta_clinica_id INTEGER NOT NULL REFERENCES consulta_clinica(id),
     nombre_examen VARCHAR(150) NOT NULL, fecha_solicitud TIMESTAMP NOT NULL,
-    observaciones TEXT, estado BOOLEAN NOT NULL
-);
+    observaciones TEXT, estado BOOLEAN NOT NULL,
+    tipo_registro VARCHAR(32) NOT NULL DEFAULT 'GENERAL');
 CREATE TABLE resultado_examen (
     id INTEGER PRIMARY KEY,
     examen_id INTEGER NOT NULL REFERENCES examen_oftalmologico(id),
@@ -171,7 +171,7 @@ INSERT INTO receta VALUES
 INSERT INTO detalle_receta VALUES
     (1, 1, 'Timolol', 'Colirio', '0.5%', 'cada 12 horas', '30 días', 'Ojo derecho'),
     (2, 2, 'Medicamento anulado', NULL, NULL, NULL, NULL, NULL);
-INSERT INTO examen_oftalmologico VALUES
+INSERT INTO examen_oftalmologico (id, consulta_clinica_id, nombre_examen, fecha_solicitud, observaciones, estado) VALUES
     (1, 100, 'Tonometría', '2026-10-01 15:30:00', NULL, 1),
     (2, 100, 'Examen anulado', '2026-10-01 15:40:00', NULL, 0);
 INSERT INTO resultado_examen VALUES

@@ -1,0 +1,1665 @@
+{
+  "fuente": "FastAPI TestClient y PostgreSQL temporal. JWT firmados sintéticos; resolución tenant de prueba.",
+  "ejemplos": {
+    "registro_lote": {
+      "method": "POST",
+      "path": "/historial-clinico/consultas/1/mediciones",
+      "request": {
+        "fecha_medicion": "2026-12-09T10:00:00-04:00",
+        "mediciones": [
+          {
+            "tipo_medicion": "AGUDEZA_VISUAL",
+            "ojo": "OD",
+            "unidad": "SNELLEN",
+            "metodo": "CARTILLA_SNELLEN",
+            "condicion_medicion": "SIN_CORRECCION",
+            "valor_original": {
+              "snellen": "20/40"
+            },
+            "distancia_cm": "600",
+            "observaciones_profesionales": "Nota privada sintética",
+            "observaciones_paciente": "Observación compartida sintética"
+          },
+          {
+            "tipo_medicion": "AGUDEZA_VISUAL",
+            "ojo": "OI",
+            "unidad": "CUALITATIVO",
+            "metodo": "CUALITATIVO",
+            "condicion_medicion": "SIN_CORRECCION",
+            "valor_original": {
+              "cualitativo": "CONTAR_DEDOS",
+              "descripcion": "A la distancia registrada"
+            },
+            "distancia_cm": "100"
+          },
+          {
+            "tipo_medicion": "PRESION_INTRAOCULAR",
+            "ojo": "OI",
+            "unidad": "mmHg",
+            "metodo": "GOLDMANN",
+            "condicion_medicion": "NO_APLICA",
+            "valor_original": {
+              "valor": "15.50"
+            },
+            "valor_numerico": "15.50"
+          },
+          {
+            "tipo_medicion": "REFRACCION",
+            "ojo": "OD",
+            "unidad": "D",
+            "metodo": "SUBJETIVA",
+            "condicion_medicion": "NO_APLICA",
+            "valor_original": {
+              "esfera": "0",
+              "cilindro": "-0.50",
+              "eje": "90"
+            },
+            "esfera": "0",
+            "cilindro": "-0.50",
+            "eje": 90,
+            "convencion_cilindro": "NEGATIVO"
+          }
+        ]
+      },
+      "query": {},
+      "request_headers": {
+        "Idempotency-Key": "registro-1"
+      },
+      "status": 201,
+      "response": {
+        "operacion_id": "33de4b24-ed74-41eb-a3dc-3b7affd6f23b",
+        "consulta_clinica_id": 1,
+        "examen_id": 2,
+        "mediciones": [
+          {
+            "id": 1,
+            "consulta_clinica_id": 1,
+            "tipo_medicion": "AGUDEZA_VISUAL",
+            "ojo": "OD",
+            "fecha_medicion": "2026-12-09T10:00:00-04:00",
+            "valor_original": {
+              "snellen": "20/40",
+              "cualitativo": null,
+              "descripcion": null,
+              "valor": null,
+              "esfera": null,
+              "cilindro": null,
+              "eje": null
+            },
+            "valor_numerico": "0.30103",
+            "unidad": "SNELLEN",
+            "formato": "SNELLEN",
+            "metodo": "CARTILLA_SNELLEN",
+            "condicion_medicion": "SIN_CORRECCION",
+            "distancia_cm": "600",
+            "esfera": null,
+            "cilindro": null,
+            "eje": null,
+            "convencion_cilindro": null,
+            "observaciones_paciente": "Observación compartida sintética",
+            "examen_id": 2,
+            "observaciones_profesionales": "Nota privada sintética",
+            "registrado_por": 2,
+            "visible_paciente": false,
+            "autorizado_por": null,
+            "fecha_autorizacion": null,
+            "estado": "VIGENTE",
+            "serie_version_id": "c33e90e3-020e-4ff0-a3c9-5ce111b6e160",
+            "numero_version": 1,
+            "corrige_a_id": null,
+            "motivo_correccion": null,
+            "revision": 1,
+            "fecha_creacion": "2026-12-09T05:21:55.566743Z",
+            "fecha_actualizacion": "2026-12-09T05:21:55.566743Z"
+          },
+          {
+            "id": 2,
+            "consulta_clinica_id": 1,
+            "tipo_medicion": "AGUDEZA_VISUAL",
+            "ojo": "OI",
+            "fecha_medicion": "2026-12-09T10:00:00-04:00",
+            "valor_original": {
+              "snellen": null,
+              "cualitativo": "CONTAR_DEDOS",
+              "descripcion": "A la distancia registrada",
+              "valor": null,
+              "esfera": null,
+              "cilindro": null,
+              "eje": null
+            },
+            "valor_numerico": null,
+            "unidad": "CUALITATIVO",
+            "formato": "CUALITATIVO",
+            "metodo": "CUALITATIVO",
+            "condicion_medicion": "SIN_CORRECCION",
+            "distancia_cm": "100",
+            "esfera": null,
+            "cilindro": null,
+            "eje": null,
+            "convencion_cilindro": null,
+            "observaciones_paciente": null,
+            "examen_id": 2,
+            "observaciones_profesionales": null,
+            "registrado_por": 2,
+            "visible_paciente": false,
+            "autorizado_por": null,
+            "fecha_autorizacion": null,
+            "estado": "VIGENTE",
+            "serie_version_id": "bd30bcaa-5f70-4cae-b4c2-ce7c44661dac",
+            "numero_version": 1,
+            "corrige_a_id": null,
+            "motivo_correccion": null,
+            "revision": 1,
+            "fecha_creacion": "2026-12-09T05:21:55.567018Z",
+            "fecha_actualizacion": "2026-12-09T05:21:55.567018Z"
+          },
+          {
+            "id": 3,
+            "consulta_clinica_id": 1,
+            "tipo_medicion": "PRESION_INTRAOCULAR",
+            "ojo": "OI",
+            "fecha_medicion": "2026-12-09T10:00:00-04:00",
+            "valor_original": {
+              "snellen": null,
+              "cualitativo": null,
+              "descripcion": null,
+              "valor": "15.50",
+              "esfera": null,
+              "cilindro": null,
+              "eje": null
+            },
+            "valor_numerico": "15.50",
+            "unidad": "mmHg",
+            "formato": "DECIMAL",
+            "metodo": "GOLDMANN",
+            "condicion_medicion": "NO_APLICA",
+            "distancia_cm": null,
+            "esfera": null,
+            "cilindro": null,
+            "eje": null,
+            "convencion_cilindro": null,
+            "observaciones_paciente": null,
+            "examen_id": 2,
+            "observaciones_profesionales": null,
+            "registrado_por": 2,
+            "visible_paciente": false,
+            "autorizado_por": null,
+            "fecha_autorizacion": null,
+            "estado": "VIGENTE",
+            "serie_version_id": "f58e00f3-9a90-4e27-86f8-69482fb609e9",
+            "numero_version": 1,
+            "corrige_a_id": null,
+            "motivo_correccion": null,
+            "revision": 1,
+            "fecha_creacion": "2026-12-09T05:21:55.567101Z",
+            "fecha_actualizacion": "2026-12-09T05:21:55.567101Z"
+          },
+          {
+            "id": 4,
+            "consulta_clinica_id": 1,
+            "tipo_medicion": "REFRACCION",
+            "ojo": "OD",
+            "fecha_medicion": "2026-12-09T10:00:00-04:00",
+            "valor_original": {
+              "snellen": null,
+              "cualitativo": null,
+              "descripcion": null,
+              "valor": null,
+              "esfera": "0",
+              "cilindro": "-0.50",
+              "eje": "90"
+            },
+            "valor_numerico": null,
+            "unidad": "D",
+            "formato": "DECIMAL",
+            "metodo": "SUBJETIVA",
+            "condicion_medicion": "NO_APLICA",
+            "distancia_cm": null,
+            "esfera": "0",
+            "cilindro": "-0.50",
+            "eje": 90,
+            "convencion_cilindro": "NEGATIVO",
+            "observaciones_paciente": null,
+            "examen_id": 2,
+            "observaciones_profesionales": null,
+            "registrado_por": 2,
+            "visible_paciente": false,
+            "autorizado_por": null,
+            "fecha_autorizacion": null,
+            "estado": "VIGENTE",
+            "serie_version_id": "29bbb0d0-13fc-4477-9aa8-e7580ae3a6a9",
+            "numero_version": 1,
+            "corrige_a_id": null,
+            "motivo_correccion": null,
+            "revision": 1,
+            "fecha_creacion": "2026-12-09T05:21:55.567174Z",
+            "fecha_actualizacion": "2026-12-09T05:21:55.567174Z"
+          }
+        ]
+      }
+    },
+    "consulta_profesional": {
+      "method": "GET",
+      "path": "/historial-clinico/consultas/1/mediciones",
+      "request": null,
+      "query": {
+        "page": 1,
+        "page_size": 2
+      },
+      "request_headers": {},
+      "status": 200,
+      "response": {
+        "items": [
+          {
+            "id": 4,
+            "consulta_clinica_id": 1,
+            "tipo_medicion": "REFRACCION",
+            "ojo": "OD",
+            "fecha_medicion": "2026-12-09T10:00:00-04:00",
+            "valor_original": {
+              "snellen": null,
+              "cualitativo": null,
+              "descripcion": null,
+              "valor": null,
+              "esfera": "0",
+              "cilindro": "-0.50",
+              "eje": "90"
+            },
+            "valor_numerico": null,
+            "unidad": "D",
+            "formato": "DECIMAL",
+            "metodo": "SUBJETIVA",
+            "condicion_medicion": "NO_APLICA",
+            "distancia_cm": null,
+            "esfera": "0.000",
+            "cilindro": "-0.500",
+            "eje": 90,
+            "convencion_cilindro": "NEGATIVO",
+            "observaciones_paciente": null,
+            "examen_id": 2,
+            "observaciones_profesionales": null,
+            "registrado_por": 2,
+            "visible_paciente": false,
+            "autorizado_por": null,
+            "fecha_autorizacion": null,
+            "estado": "VIGENTE",
+            "serie_version_id": "29bbb0d0-13fc-4477-9aa8-e7580ae3a6a9",
+            "numero_version": 1,
+            "corrige_a_id": null,
+            "motivo_correccion": null,
+            "revision": 1,
+            "fecha_creacion": "2026-12-09T01:21:55.567174-04:00",
+            "fecha_actualizacion": "2026-12-09T01:21:55.567174-04:00"
+          },
+          {
+            "id": 3,
+            "consulta_clinica_id": 1,
+            "tipo_medicion": "PRESION_INTRAOCULAR",
+            "ojo": "OI",
+            "fecha_medicion": "2026-12-09T10:00:00-04:00",
+            "valor_original": {
+              "snellen": null,
+              "cualitativo": null,
+              "descripcion": null,
+              "valor": "15.50",
+              "esfera": null,
+              "cilindro": null,
+              "eje": null
+            },
+            "valor_numerico": "15.50000",
+            "unidad": "mmHg",
+            "formato": "DECIMAL",
+            "metodo": "GOLDMANN",
+            "condicion_medicion": "NO_APLICA",
+            "distancia_cm": null,
+            "esfera": null,
+            "cilindro": null,
+            "eje": null,
+            "convencion_cilindro": null,
+            "observaciones_paciente": null,
+            "examen_id": 2,
+            "observaciones_profesionales": null,
+            "registrado_por": 2,
+            "visible_paciente": false,
+            "autorizado_por": null,
+            "fecha_autorizacion": null,
+            "estado": "VIGENTE",
+            "serie_version_id": "f58e00f3-9a90-4e27-86f8-69482fb609e9",
+            "numero_version": 1,
+            "corrige_a_id": null,
+            "motivo_correccion": null,
+            "revision": 1,
+            "fecha_creacion": "2026-12-09T01:21:55.567101-04:00",
+            "fecha_actualizacion": "2026-12-09T01:21:55.567101-04:00"
+          }
+        ],
+        "total": 4,
+        "page": 1,
+        "page_size": 2
+      }
+    },
+    "historial_profesional": {
+      "method": "GET",
+      "path": "/historial-clinico/pacientes/101/mediciones",
+      "request": null,
+      "query": {},
+      "request_headers": {},
+      "status": 200,
+      "response": {
+        "items": [
+          {
+            "id": 4,
+            "consulta_clinica_id": 1,
+            "tipo_medicion": "REFRACCION",
+            "ojo": "OD",
+            "fecha_medicion": "2026-12-09T10:00:00-04:00",
+            "valor_original": {
+              "snellen": null,
+              "cualitativo": null,
+              "descripcion": null,
+              "valor": null,
+              "esfera": "0",
+              "cilindro": "-0.50",
+              "eje": "90"
+            },
+            "valor_numerico": null,
+            "unidad": "D",
+            "formato": "DECIMAL",
+            "metodo": "SUBJETIVA",
+            "condicion_medicion": "NO_APLICA",
+            "distancia_cm": null,
+            "esfera": "0.000",
+            "cilindro": "-0.500",
+            "eje": 90,
+            "convencion_cilindro": "NEGATIVO",
+            "observaciones_paciente": null,
+            "examen_id": 2,
+            "observaciones_profesionales": null,
+            "registrado_por": 2,
+            "visible_paciente": false,
+            "autorizado_por": null,
+            "fecha_autorizacion": null,
+            "estado": "VIGENTE",
+            "serie_version_id": "29bbb0d0-13fc-4477-9aa8-e7580ae3a6a9",
+            "numero_version": 1,
+            "corrige_a_id": null,
+            "motivo_correccion": null,
+            "revision": 1,
+            "fecha_creacion": "2026-12-09T01:21:55.567174-04:00",
+            "fecha_actualizacion": "2026-12-09T01:21:55.567174-04:00"
+          },
+          {
+            "id": 3,
+            "consulta_clinica_id": 1,
+            "tipo_medicion": "PRESION_INTRAOCULAR",
+            "ojo": "OI",
+            "fecha_medicion": "2026-12-09T10:00:00-04:00",
+            "valor_original": {
+              "snellen": null,
+              "cualitativo": null,
+              "descripcion": null,
+              "valor": "15.50",
+              "esfera": null,
+              "cilindro": null,
+              "eje": null
+            },
+            "valor_numerico": "15.50000",
+            "unidad": "mmHg",
+            "formato": "DECIMAL",
+            "metodo": "GOLDMANN",
+            "condicion_medicion": "NO_APLICA",
+            "distancia_cm": null,
+            "esfera": null,
+            "cilindro": null,
+            "eje": null,
+            "convencion_cilindro": null,
+            "observaciones_paciente": null,
+            "examen_id": 2,
+            "observaciones_profesionales": null,
+            "registrado_por": 2,
+            "visible_paciente": false,
+            "autorizado_por": null,
+            "fecha_autorizacion": null,
+            "estado": "VIGENTE",
+            "serie_version_id": "f58e00f3-9a90-4e27-86f8-69482fb609e9",
+            "numero_version": 1,
+            "corrige_a_id": null,
+            "motivo_correccion": null,
+            "revision": 1,
+            "fecha_creacion": "2026-12-09T01:21:55.567101-04:00",
+            "fecha_actualizacion": "2026-12-09T01:21:55.567101-04:00"
+          },
+          {
+            "id": 2,
+            "consulta_clinica_id": 1,
+            "tipo_medicion": "AGUDEZA_VISUAL",
+            "ojo": "OI",
+            "fecha_medicion": "2026-12-09T10:00:00-04:00",
+            "valor_original": {
+              "snellen": null,
+              "cualitativo": "CONTAR_DEDOS",
+              "descripcion": "A la distancia registrada",
+              "valor": null,
+              "esfera": null,
+              "cilindro": null,
+              "eje": null
+            },
+            "valor_numerico": null,
+            "unidad": "CUALITATIVO",
+            "formato": "CUALITATIVO",
+            "metodo": "CUALITATIVO",
+            "condicion_medicion": "SIN_CORRECCION",
+            "distancia_cm": "100.00",
+            "esfera": null,
+            "cilindro": null,
+            "eje": null,
+            "convencion_cilindro": null,
+            "observaciones_paciente": null,
+            "examen_id": 2,
+            "observaciones_profesionales": null,
+            "registrado_por": 2,
+            "visible_paciente": false,
+            "autorizado_por": null,
+            "fecha_autorizacion": null,
+            "estado": "VIGENTE",
+            "serie_version_id": "bd30bcaa-5f70-4cae-b4c2-ce7c44661dac",
+            "numero_version": 1,
+            "corrige_a_id": null,
+            "motivo_correccion": null,
+            "revision": 1,
+            "fecha_creacion": "2026-12-09T01:21:55.567018-04:00",
+            "fecha_actualizacion": "2026-12-09T01:21:55.567018-04:00"
+          },
+          {
+            "id": 1,
+            "consulta_clinica_id": 1,
+            "tipo_medicion": "AGUDEZA_VISUAL",
+            "ojo": "OD",
+            "fecha_medicion": "2026-12-09T10:00:00-04:00",
+            "valor_original": {
+              "snellen": "20/40",
+              "cualitativo": null,
+              "descripcion": null,
+              "valor": null,
+              "esfera": null,
+              "cilindro": null,
+              "eje": null
+            },
+            "valor_numerico": "0.30103",
+            "unidad": "SNELLEN",
+            "formato": "SNELLEN",
+            "metodo": "CARTILLA_SNELLEN",
+            "condicion_medicion": "SIN_CORRECCION",
+            "distancia_cm": "600.00",
+            "esfera": null,
+            "cilindro": null,
+            "eje": null,
+            "convencion_cilindro": null,
+            "observaciones_paciente": "Observación compartida sintética",
+            "examen_id": 2,
+            "observaciones_profesionales": "Nota privada sintética",
+            "registrado_por": 2,
+            "visible_paciente": false,
+            "autorizado_por": null,
+            "fecha_autorizacion": null,
+            "estado": "VIGENTE",
+            "serie_version_id": "c33e90e3-020e-4ff0-a3c9-5ce111b6e160",
+            "numero_version": 1,
+            "corrige_a_id": null,
+            "motivo_correccion": null,
+            "revision": 1,
+            "fecha_creacion": "2026-12-09T01:21:55.566743-04:00",
+            "fecha_actualizacion": "2026-12-09T01:21:55.566743-04:00"
+          }
+        ],
+        "total": 4,
+        "page": 1,
+        "page_size": 20
+      }
+    },
+    "paciente_no_publicado": {
+      "method": "GET",
+      "path": "/historial-clinico/mis-mediciones",
+      "request": null,
+      "query": {},
+      "request_headers": {},
+      "status": 200,
+      "response": {
+        "items": [],
+        "total": 0,
+        "page": 1,
+        "page_size": 20
+      }
+    },
+    "paciente_evolucion_privada": {
+      "method": "GET",
+      "path": "/historial-clinico/mi-evolucion-visual",
+      "request": null,
+      "query": {
+        "tipo": "AGUDEZA_VISUAL"
+      },
+      "request_headers": {},
+      "status": 200,
+      "response": {
+        "tipo": "AGUDEZA_VISUAL",
+        "series": [],
+        "registros_no_graficables": [],
+        "truncado": false,
+        "limite": 500
+      }
+    },
+    "publicar": {
+      "method": "PATCH",
+      "path": "/historial-clinico/mediciones/1/visibilidad",
+      "request": {
+        "visible_paciente": true,
+        "revision_esperada": 1,
+        "motivo": "Revisión de prueba"
+      },
+      "query": {},
+      "request_headers": {},
+      "status": 200,
+      "response": {
+        "id": 1,
+        "visible_paciente": true,
+        "autorizado_por": 2,
+        "fecha_autorizacion": "2026-12-09T05:21:55.935382Z",
+        "revision": 2
+      }
+    },
+    "publicar_cualitativo": {
+      "method": "PATCH",
+      "path": "/historial-clinico/mediciones/2/visibilidad",
+      "request": {
+        "visible_paciente": true,
+        "revision_esperada": 1,
+        "motivo": "Revisión de prueba"
+      },
+      "query": {},
+      "request_headers": {},
+      "status": 200,
+      "response": {
+        "id": 2,
+        "visible_paciente": true,
+        "autorizado_por": 2,
+        "fecha_autorizacion": "2026-12-09T05:21:56.005324Z",
+        "revision": 2
+      }
+    },
+    "paciente_lista": {
+      "method": "GET",
+      "path": "/historial-clinico/mis-mediciones",
+      "request": null,
+      "query": {},
+      "request_headers": {},
+      "status": 200,
+      "response": {
+        "items": [
+          {
+            "id": 2,
+            "consulta_clinica_id": 1,
+            "tipo_medicion": "AGUDEZA_VISUAL",
+            "ojo": "OI",
+            "fecha_medicion": "2026-12-09T10:00:00-04:00",
+            "valor_original": {
+              "snellen": null,
+              "cualitativo": "CONTAR_DEDOS",
+              "descripcion": "A la distancia registrada",
+              "valor": null,
+              "esfera": null,
+              "cilindro": null,
+              "eje": null
+            },
+            "valor_numerico": null,
+            "unidad": "CUALITATIVO",
+            "formato": "CUALITATIVO",
+            "metodo": "CUALITATIVO",
+            "condicion_medicion": "SIN_CORRECCION",
+            "distancia_cm": "100.00",
+            "esfera": null,
+            "cilindro": null,
+            "eje": null,
+            "convencion_cilindro": null,
+            "observaciones_paciente": null
+          },
+          {
+            "id": 1,
+            "consulta_clinica_id": 1,
+            "tipo_medicion": "AGUDEZA_VISUAL",
+            "ojo": "OD",
+            "fecha_medicion": "2026-12-09T10:00:00-04:00",
+            "valor_original": {
+              "snellen": "20/40",
+              "cualitativo": null,
+              "descripcion": null,
+              "valor": null,
+              "esfera": null,
+              "cilindro": null,
+              "eje": null
+            },
+            "valor_numerico": "0.30103",
+            "unidad": "SNELLEN",
+            "formato": "SNELLEN",
+            "metodo": "CARTILLA_SNELLEN",
+            "condicion_medicion": "SIN_CORRECCION",
+            "distancia_cm": "600.00",
+            "esfera": null,
+            "cilindro": null,
+            "eje": null,
+            "convencion_cilindro": null,
+            "observaciones_paciente": "Observación compartida sintética"
+          }
+        ],
+        "total": 2,
+        "page": 1,
+        "page_size": 20
+      }
+    },
+    "paciente_consulta": {
+      "method": "GET",
+      "path": "/historial-clinico/mi-informacion/consultas/1/mediciones",
+      "request": null,
+      "query": {},
+      "request_headers": {},
+      "status": 200,
+      "response": {
+        "items": [
+          {
+            "id": 2,
+            "consulta_clinica_id": 1,
+            "tipo_medicion": "AGUDEZA_VISUAL",
+            "ojo": "OI",
+            "fecha_medicion": "2026-12-09T10:00:00-04:00",
+            "valor_original": {
+              "snellen": null,
+              "cualitativo": "CONTAR_DEDOS",
+              "descripcion": "A la distancia registrada",
+              "valor": null,
+              "esfera": null,
+              "cilindro": null,
+              "eje": null
+            },
+            "valor_numerico": null,
+            "unidad": "CUALITATIVO",
+            "formato": "CUALITATIVO",
+            "metodo": "CUALITATIVO",
+            "condicion_medicion": "SIN_CORRECCION",
+            "distancia_cm": "100.00",
+            "esfera": null,
+            "cilindro": null,
+            "eje": null,
+            "convencion_cilindro": null,
+            "observaciones_paciente": null
+          },
+          {
+            "id": 1,
+            "consulta_clinica_id": 1,
+            "tipo_medicion": "AGUDEZA_VISUAL",
+            "ojo": "OD",
+            "fecha_medicion": "2026-12-09T10:00:00-04:00",
+            "valor_original": {
+              "snellen": "20/40",
+              "cualitativo": null,
+              "descripcion": null,
+              "valor": null,
+              "esfera": null,
+              "cilindro": null,
+              "eje": null
+            },
+            "valor_numerico": "0.30103",
+            "unidad": "SNELLEN",
+            "formato": "SNELLEN",
+            "metodo": "CARTILLA_SNELLEN",
+            "condicion_medicion": "SIN_CORRECCION",
+            "distancia_cm": "600.00",
+            "esfera": null,
+            "cilindro": null,
+            "eje": null,
+            "convencion_cilindro": null,
+            "observaciones_paciente": "Observación compartida sintética"
+          }
+        ],
+        "total": 2,
+        "page": 1,
+        "page_size": 20
+      }
+    },
+    "segunda_consulta": {
+      "method": "POST",
+      "path": "/historial-clinico/consultas/2/mediciones",
+      "request": {
+        "fecha_medicion": "2026-12-10T10:00:00-04:00",
+        "mediciones": [
+          {
+            "tipo_medicion": "AGUDEZA_VISUAL",
+            "ojo": "OD",
+            "unidad": "SNELLEN",
+            "metodo": "CARTILLA_SNELLEN",
+            "condicion_medicion": "SIN_CORRECCION",
+            "valor_original": {
+              "snellen": "20/20"
+            },
+            "distancia_cm": "600"
+          }
+        ]
+      },
+      "query": {},
+      "request_headers": {
+        "Idempotency-Key": "registro-2"
+      },
+      "status": 201,
+      "response": {
+        "operacion_id": "866fc008-4aa6-49c0-87f5-a5dddc6bbbf4",
+        "consulta_clinica_id": 2,
+        "examen_id": 3,
+        "mediciones": [
+          {
+            "id": 5,
+            "consulta_clinica_id": 2,
+            "tipo_medicion": "AGUDEZA_VISUAL",
+            "ojo": "OD",
+            "fecha_medicion": "2026-12-10T10:00:00-04:00",
+            "valor_original": {
+              "snellen": "20/20",
+              "cualitativo": null,
+              "descripcion": null,
+              "valor": null,
+              "esfera": null,
+              "cilindro": null,
+              "eje": null
+            },
+            "valor_numerico": "0.00000",
+            "unidad": "SNELLEN",
+            "formato": "SNELLEN",
+            "metodo": "CARTILLA_SNELLEN",
+            "condicion_medicion": "SIN_CORRECCION",
+            "distancia_cm": "600",
+            "esfera": null,
+            "cilindro": null,
+            "eje": null,
+            "convencion_cilindro": null,
+            "observaciones_paciente": null,
+            "examen_id": 3,
+            "observaciones_profesionales": null,
+            "registrado_por": 2,
+            "visible_paciente": false,
+            "autorizado_por": null,
+            "fecha_autorizacion": null,
+            "estado": "VIGENTE",
+            "serie_version_id": "dc19db46-e397-4163-a9e6-a51a00966f6f",
+            "numero_version": 1,
+            "corrige_a_id": null,
+            "motivo_correccion": null,
+            "revision": 1,
+            "fecha_creacion": "2026-12-09T05:21:56.195937Z",
+            "fecha_actualizacion": "2026-12-09T05:21:56.195937Z"
+          }
+        ]
+      }
+    },
+    "publicar_segundo": {
+      "method": "PATCH",
+      "path": "/historial-clinico/mediciones/5/visibilidad",
+      "request": {
+        "visible_paciente": true,
+        "revision_esperada": 1,
+        "motivo": "Revisión de prueba"
+      },
+      "query": {},
+      "request_headers": {},
+      "status": 200,
+      "response": {
+        "id": 5,
+        "visible_paciente": true,
+        "autorizado_por": 2,
+        "fecha_autorizacion": "2026-12-09T05:21:56.241277Z",
+        "revision": 2
+      }
+    },
+    "paciente_evolucion_con_cualitativo": {
+      "method": "GET",
+      "path": "/historial-clinico/mi-evolucion-visual",
+      "request": null,
+      "query": {
+        "tipo": "AGUDEZA_VISUAL"
+      },
+      "request_headers": {},
+      "status": 200,
+      "response": {
+        "tipo": "AGUDEZA_VISUAL",
+        "series": [
+          {
+            "ojo": "OD",
+            "tipo": "AGUDEZA_VISUAL",
+            "unidad_grafica": "logMAR",
+            "contexto": {
+              "metodo": "CARTILLA_SNELLEN",
+              "condicion": "SIN_CORRECCION",
+              "formato": "SNELLEN",
+              "distancia_cm": "600.00",
+              "convencion": null,
+              "escala_snellen": 20
+            },
+            "puntos": [
+              {
+                "medicion_id": 1,
+                "consulta_clinica_id": 1,
+                "fecha": "2026-12-09T10:00:00-04:00",
+                "valor_original": {
+                  "snellen": "20/40",
+                  "cualitativo": null,
+                  "descripcion": null,
+                  "valor": null,
+                  "esfera": null,
+                  "cilindro": null,
+                  "eje": null
+                },
+                "valor_grafica": "0.30103"
+              },
+              {
+                "medicion_id": 5,
+                "consulta_clinica_id": 2,
+                "fecha": "2026-12-10T10:00:00-04:00",
+                "valor_original": {
+                  "snellen": "20/20",
+                  "cualitativo": null,
+                  "descripcion": null,
+                  "valor": null,
+                  "esfera": null,
+                  "cilindro": null,
+                  "eje": null
+                },
+                "valor_grafica": "0.00000"
+              }
+            ],
+            "ultimo_id": 5,
+            "anterior_id": 1,
+            "ultimo": {
+              "medicion_id": 5,
+              "consulta_clinica_id": 2,
+              "fecha": "2026-12-10T10:00:00-04:00",
+              "valor_original": {
+                "snellen": "20/20",
+                "cualitativo": null,
+                "descripcion": null,
+                "valor": null,
+                "esfera": null,
+                "cilindro": null,
+                "eje": null
+              },
+              "valor_grafica": "0.00000"
+            },
+            "anterior": {
+              "medicion_id": 1,
+              "consulta_clinica_id": 1,
+              "fecha": "2026-12-09T10:00:00-04:00",
+              "valor_original": {
+                "snellen": "20/40",
+                "cualitativo": null,
+                "descripcion": null,
+                "valor": null,
+                "esfera": null,
+                "cilindro": null,
+                "eje": null
+              },
+              "valor_grafica": "0.30103"
+            }
+          }
+        ],
+        "registros_no_graficables": [
+          {
+            "medicion": {
+              "id": 2,
+              "consulta_clinica_id": 1,
+              "tipo_medicion": "AGUDEZA_VISUAL",
+              "ojo": "OI",
+              "fecha_medicion": "2026-12-09T10:00:00-04:00",
+              "valor_original": {
+                "snellen": null,
+                "cualitativo": "CONTAR_DEDOS",
+                "descripcion": "A la distancia registrada",
+                "valor": null,
+                "esfera": null,
+                "cilindro": null,
+                "eje": null
+              },
+              "valor_numerico": null,
+              "unidad": "CUALITATIVO",
+              "formato": "CUALITATIVO",
+              "metodo": "CUALITATIVO",
+              "condicion_medicion": "SIN_CORRECCION",
+              "distancia_cm": "100.00",
+              "esfera": null,
+              "cilindro": null,
+              "eje": null,
+              "convencion_cilindro": null,
+              "observaciones_paciente": null
+            },
+            "motivo": "CUALITATIVO"
+          }
+        ],
+        "truncado": false,
+        "limite": 500
+      }
+    },
+    "eje_tabular": {
+      "method": "GET",
+      "path": "/historial-clinico/pacientes/101/evolucion-visual",
+      "request": null,
+      "query": {
+        "tipo": "EJE"
+      },
+      "request_headers": {},
+      "status": 200,
+      "response": {
+        "tipo": "EJE",
+        "series": [],
+        "registros_no_graficables": [
+          {
+            "medicion": {
+              "id": 4,
+              "consulta_clinica_id": 1,
+              "tipo_medicion": "REFRACCION",
+              "ojo": "OD",
+              "fecha_medicion": "2026-12-09T10:00:00-04:00",
+              "valor_original": {
+                "snellen": null,
+                "cualitativo": null,
+                "descripcion": null,
+                "valor": null,
+                "esfera": "0",
+                "cilindro": "-0.50",
+                "eje": "90"
+              },
+              "valor_numerico": null,
+              "unidad": "D",
+              "formato": "DECIMAL",
+              "metodo": "SUBJETIVA",
+              "condicion_medicion": "NO_APLICA",
+              "distancia_cm": null,
+              "esfera": "0.000",
+              "cilindro": "-0.500",
+              "eje": 90,
+              "convencion_cilindro": "NEGATIVO",
+              "observaciones_paciente": null
+            },
+            "motivo": "EJE_TABULAR"
+          }
+        ],
+        "truncado": false,
+        "limite": 500
+      }
+    },
+    "revocar": {
+      "method": "PATCH",
+      "path": "/historial-clinico/mediciones/1/visibilidad",
+      "request": {
+        "visible_paciente": false,
+        "revision_esperada": 2,
+        "motivo": "Revisión de prueba"
+      },
+      "query": {},
+      "request_headers": {},
+      "status": 200,
+      "response": {
+        "id": 1,
+        "visible_paciente": false,
+        "autorizado_por": null,
+        "fecha_autorizacion": null,
+        "revision": 3
+      }
+    },
+    "paciente_evolucion_revocada": {
+      "method": "GET",
+      "path": "/historial-clinico/mi-evolucion-visual",
+      "request": null,
+      "query": {
+        "tipo": "AGUDEZA_VISUAL"
+      },
+      "request_headers": {},
+      "status": 200,
+      "response": {
+        "tipo": "AGUDEZA_VISUAL",
+        "series": [
+          {
+            "ojo": "OD",
+            "tipo": "AGUDEZA_VISUAL",
+            "unidad_grafica": "logMAR",
+            "contexto": {
+              "metodo": "CARTILLA_SNELLEN",
+              "condicion": "SIN_CORRECCION",
+              "formato": "SNELLEN",
+              "distancia_cm": "600.00",
+              "convencion": null,
+              "escala_snellen": 20
+            },
+            "puntos": [
+              {
+                "medicion_id": 5,
+                "consulta_clinica_id": 2,
+                "fecha": "2026-12-10T10:00:00-04:00",
+                "valor_original": {
+                  "snellen": "20/20",
+                  "cualitativo": null,
+                  "descripcion": null,
+                  "valor": null,
+                  "esfera": null,
+                  "cilindro": null,
+                  "eje": null
+                },
+                "valor_grafica": "0.00000"
+              }
+            ],
+            "ultimo_id": 5,
+            "anterior_id": null,
+            "ultimo": {
+              "medicion_id": 5,
+              "consulta_clinica_id": 2,
+              "fecha": "2026-12-10T10:00:00-04:00",
+              "valor_original": {
+                "snellen": "20/20",
+                "cualitativo": null,
+                "descripcion": null,
+                "valor": null,
+                "esfera": null,
+                "cilindro": null,
+                "eje": null
+              },
+              "valor_grafica": "0.00000"
+            },
+            "anterior": null
+          }
+        ],
+        "registros_no_graficables": [
+          {
+            "medicion": {
+              "id": 2,
+              "consulta_clinica_id": 1,
+              "tipo_medicion": "AGUDEZA_VISUAL",
+              "ojo": "OI",
+              "fecha_medicion": "2026-12-09T10:00:00-04:00",
+              "valor_original": {
+                "snellen": null,
+                "cualitativo": "CONTAR_DEDOS",
+                "descripcion": "A la distancia registrada",
+                "valor": null,
+                "esfera": null,
+                "cilindro": null,
+                "eje": null
+              },
+              "valor_numerico": null,
+              "unidad": "CUALITATIVO",
+              "formato": "CUALITATIVO",
+              "metodo": "CUALITATIVO",
+              "condicion_medicion": "SIN_CORRECCION",
+              "distancia_cm": "100.00",
+              "esfera": null,
+              "cilindro": null,
+              "eje": null,
+              "convencion_cilindro": null,
+              "observaciones_paciente": null
+            },
+            "motivo": "CUALITATIVO"
+          }
+        ],
+        "truncado": false,
+        "limite": 500
+      }
+    },
+    "paciente_consulta_revocada": {
+      "method": "GET",
+      "path": "/historial-clinico/mi-informacion/consultas/1/mediciones",
+      "request": null,
+      "query": {},
+      "request_headers": {},
+      "status": 200,
+      "response": {
+        "items": [
+          {
+            "id": 2,
+            "consulta_clinica_id": 1,
+            "tipo_medicion": "AGUDEZA_VISUAL",
+            "ojo": "OI",
+            "fecha_medicion": "2026-12-09T10:00:00-04:00",
+            "valor_original": {
+              "snellen": null,
+              "cualitativo": "CONTAR_DEDOS",
+              "descripcion": "A la distancia registrada",
+              "valor": null,
+              "esfera": null,
+              "cilindro": null,
+              "eje": null
+            },
+            "valor_numerico": null,
+            "unidad": "CUALITATIVO",
+            "formato": "CUALITATIVO",
+            "metodo": "CUALITATIVO",
+            "condicion_medicion": "SIN_CORRECCION",
+            "distancia_cm": "100.00",
+            "esfera": null,
+            "cilindro": null,
+            "eje": null,
+            "convencion_cilindro": null,
+            "observaciones_paciente": null
+          }
+        ],
+        "total": 1,
+        "page": 1,
+        "page_size": 20
+      }
+    },
+    "reenvio_tras_revocacion": {
+      "method": "POST",
+      "path": "/historial-clinico/consultas/1/mediciones",
+      "request": {
+        "fecha_medicion": "2026-12-09T10:00:00-04:00",
+        "mediciones": [
+          {
+            "tipo_medicion": "AGUDEZA_VISUAL",
+            "ojo": "OD",
+            "unidad": "SNELLEN",
+            "metodo": "CARTILLA_SNELLEN",
+            "condicion_medicion": "SIN_CORRECCION",
+            "valor_original": {
+              "snellen": "20/40"
+            },
+            "distancia_cm": "600",
+            "observaciones_profesionales": "Nota privada sintética",
+            "observaciones_paciente": "Observación compartida sintética"
+          },
+          {
+            "tipo_medicion": "AGUDEZA_VISUAL",
+            "ojo": "OI",
+            "unidad": "CUALITATIVO",
+            "metodo": "CUALITATIVO",
+            "condicion_medicion": "SIN_CORRECCION",
+            "valor_original": {
+              "cualitativo": "CONTAR_DEDOS",
+              "descripcion": "A la distancia registrada"
+            },
+            "distancia_cm": "100"
+          },
+          {
+            "tipo_medicion": "PRESION_INTRAOCULAR",
+            "ojo": "OI",
+            "unidad": "mmHg",
+            "metodo": "GOLDMANN",
+            "condicion_medicion": "NO_APLICA",
+            "valor_original": {
+              "valor": "15.50"
+            },
+            "valor_numerico": "15.50"
+          },
+          {
+            "tipo_medicion": "REFRACCION",
+            "ojo": "OD",
+            "unidad": "D",
+            "metodo": "SUBJETIVA",
+            "condicion_medicion": "NO_APLICA",
+            "valor_original": {
+              "esfera": "0",
+              "cilindro": "-0.50",
+              "eje": "90"
+            },
+            "esfera": "0",
+            "cilindro": "-0.50",
+            "eje": 90,
+            "convencion_cilindro": "NEGATIVO"
+          }
+        ]
+      },
+      "query": {},
+      "request_headers": {
+        "Idempotency-Key": "registro-1"
+      },
+      "status": 200,
+      "response": {
+        "operacion_id": "33de4b24-ed74-41eb-a3dc-3b7affd6f23b",
+        "consulta_clinica_id": 1,
+        "examen_id": 2,
+        "mediciones": [
+          {
+            "id": 1,
+            "consulta_clinica_id": 1,
+            "tipo_medicion": "AGUDEZA_VISUAL",
+            "ojo": "OD",
+            "fecha_medicion": "2026-12-09T10:00:00-04:00",
+            "valor_original": {
+              "snellen": "20/40",
+              "cualitativo": null,
+              "descripcion": null,
+              "valor": null,
+              "esfera": null,
+              "cilindro": null,
+              "eje": null
+            },
+            "valor_numerico": "0.30103",
+            "unidad": "SNELLEN",
+            "formato": "SNELLEN",
+            "metodo": "CARTILLA_SNELLEN",
+            "condicion_medicion": "SIN_CORRECCION",
+            "distancia_cm": "600.00",
+            "esfera": null,
+            "cilindro": null,
+            "eje": null,
+            "convencion_cilindro": null,
+            "observaciones_paciente": "Observación compartida sintética",
+            "examen_id": 2,
+            "observaciones_profesionales": "Nota privada sintética",
+            "registrado_por": 2,
+            "visible_paciente": false,
+            "autorizado_por": null,
+            "fecha_autorizacion": null,
+            "estado": "VIGENTE",
+            "serie_version_id": "c33e90e3-020e-4ff0-a3c9-5ce111b6e160",
+            "numero_version": 1,
+            "corrige_a_id": null,
+            "motivo_correccion": null,
+            "revision": 3,
+            "fecha_creacion": "2026-12-09T01:21:55.566743-04:00",
+            "fecha_actualizacion": "2026-12-09T01:21:56.383042-04:00"
+          },
+          {
+            "id": 2,
+            "consulta_clinica_id": 1,
+            "tipo_medicion": "AGUDEZA_VISUAL",
+            "ojo": "OI",
+            "fecha_medicion": "2026-12-09T10:00:00-04:00",
+            "valor_original": {
+              "snellen": null,
+              "cualitativo": "CONTAR_DEDOS",
+              "descripcion": "A la distancia registrada",
+              "valor": null,
+              "esfera": null,
+              "cilindro": null,
+              "eje": null
+            },
+            "valor_numerico": null,
+            "unidad": "CUALITATIVO",
+            "formato": "CUALITATIVO",
+            "metodo": "CUALITATIVO",
+            "condicion_medicion": "SIN_CORRECCION",
+            "distancia_cm": "100.00",
+            "esfera": null,
+            "cilindro": null,
+            "eje": null,
+            "convencion_cilindro": null,
+            "observaciones_paciente": null,
+            "examen_id": 2,
+            "observaciones_profesionales": null,
+            "registrado_por": 2,
+            "visible_paciente": true,
+            "autorizado_por": 2,
+            "fecha_autorizacion": "2026-12-09T01:21:56.005324-04:00",
+            "estado": "VIGENTE",
+            "serie_version_id": "bd30bcaa-5f70-4cae-b4c2-ce7c44661dac",
+            "numero_version": 1,
+            "corrige_a_id": null,
+            "motivo_correccion": null,
+            "revision": 2,
+            "fecha_creacion": "2026-12-09T01:21:55.567018-04:00",
+            "fecha_actualizacion": "2026-12-09T01:21:56.005324-04:00"
+          },
+          {
+            "id": 3,
+            "consulta_clinica_id": 1,
+            "tipo_medicion": "PRESION_INTRAOCULAR",
+            "ojo": "OI",
+            "fecha_medicion": "2026-12-09T10:00:00-04:00",
+            "valor_original": {
+              "snellen": null,
+              "cualitativo": null,
+              "descripcion": null,
+              "valor": "15.50",
+              "esfera": null,
+              "cilindro": null,
+              "eje": null
+            },
+            "valor_numerico": "15.50000",
+            "unidad": "mmHg",
+            "formato": "DECIMAL",
+            "metodo": "GOLDMANN",
+            "condicion_medicion": "NO_APLICA",
+            "distancia_cm": null,
+            "esfera": null,
+            "cilindro": null,
+            "eje": null,
+            "convencion_cilindro": null,
+            "observaciones_paciente": null,
+            "examen_id": 2,
+            "observaciones_profesionales": null,
+            "registrado_por": 2,
+            "visible_paciente": false,
+            "autorizado_por": null,
+            "fecha_autorizacion": null,
+            "estado": "VIGENTE",
+            "serie_version_id": "f58e00f3-9a90-4e27-86f8-69482fb609e9",
+            "numero_version": 1,
+            "corrige_a_id": null,
+            "motivo_correccion": null,
+            "revision": 1,
+            "fecha_creacion": "2026-12-09T01:21:55.567101-04:00",
+            "fecha_actualizacion": "2026-12-09T01:21:55.567101-04:00"
+          },
+          {
+            "id": 4,
+            "consulta_clinica_id": 1,
+            "tipo_medicion": "REFRACCION",
+            "ojo": "OD",
+            "fecha_medicion": "2026-12-09T10:00:00-04:00",
+            "valor_original": {
+              "snellen": null,
+              "cualitativo": null,
+              "descripcion": null,
+              "valor": null,
+              "esfera": "0",
+              "cilindro": "-0.50",
+              "eje": "90"
+            },
+            "valor_numerico": null,
+            "unidad": "D",
+            "formato": "DECIMAL",
+            "metodo": "SUBJETIVA",
+            "condicion_medicion": "NO_APLICA",
+            "distancia_cm": null,
+            "esfera": "0.000",
+            "cilindro": "-0.500",
+            "eje": 90,
+            "convencion_cilindro": "NEGATIVO",
+            "observaciones_paciente": null,
+            "examen_id": 2,
+            "observaciones_profesionales": null,
+            "registrado_por": 2,
+            "visible_paciente": false,
+            "autorizado_por": null,
+            "fecha_autorizacion": null,
+            "estado": "VIGENTE",
+            "serie_version_id": "29bbb0d0-13fc-4477-9aa8-e7580ae3a6a9",
+            "numero_version": 1,
+            "corrige_a_id": null,
+            "motivo_correccion": null,
+            "revision": 1,
+            "fecha_creacion": "2026-12-09T01:21:55.567174-04:00",
+            "fecha_actualizacion": "2026-12-09T01:21:55.567174-04:00"
+          }
+        ]
+      }
+    },
+    "correccion": {
+      "method": "POST",
+      "path": "/historial-clinico/mediciones/1/correcciones",
+      "request": {
+        "nueva_medicion": {
+          "tipo_medicion": "AGUDEZA_VISUAL",
+          "ojo": "OD",
+          "unidad": "SNELLEN",
+          "metodo": "CARTILLA_SNELLEN",
+          "condicion_medicion": "SIN_CORRECCION",
+          "valor_original": {
+            "snellen": "20/25"
+          },
+          "distancia_cm": "600"
+        },
+        "revision_esperada": 3,
+        "motivo": "Corrección sintética"
+      },
+      "query": {},
+      "request_headers": {
+        "Idempotency-Key": "correccion-1"
+      },
+      "status": 201,
+      "response": {
+        "operacion_id": "dfbcd750-8d7c-46c7-a0c7-1a862046fb13",
+        "consulta_clinica_id": 1,
+        "examen_id": 2,
+        "mediciones": [
+          {
+            "id": 6,
+            "consulta_clinica_id": 1,
+            "tipo_medicion": "AGUDEZA_VISUAL",
+            "ojo": "OD",
+            "fecha_medicion": "2026-12-09T10:00:00-04:00",
+            "valor_original": {
+              "snellen": "20/25",
+              "cualitativo": null,
+              "descripcion": null,
+              "valor": null,
+              "esfera": null,
+              "cilindro": null,
+              "eje": null
+            },
+            "valor_numerico": "0.09691",
+            "unidad": "SNELLEN",
+            "formato": "SNELLEN",
+            "metodo": "CARTILLA_SNELLEN",
+            "condicion_medicion": "SIN_CORRECCION",
+            "distancia_cm": "600",
+            "esfera": null,
+            "cilindro": null,
+            "eje": null,
+            "convencion_cilindro": null,
+            "observaciones_paciente": null,
+            "examen_id": 2,
+            "observaciones_profesionales": null,
+            "registrado_por": 2,
+            "visible_paciente": false,
+            "autorizado_por": null,
+            "fecha_autorizacion": null,
+            "estado": "VIGENTE",
+            "serie_version_id": "c33e90e3-020e-4ff0-a3c9-5ce111b6e160",
+            "numero_version": 2,
+            "corrige_a_id": 1,
+            "motivo_correccion": "Corrección sintética",
+            "revision": 1,
+            "fecha_creacion": "2026-12-09T05:21:56.604097Z",
+            "fecha_actualizacion": "2026-12-09T05:21:56.604097Z"
+          }
+        ]
+      }
+    },
+    "versiones": {
+      "method": "GET",
+      "path": "/historial-clinico/mediciones/1/versiones",
+      "request": null,
+      "query": {},
+      "request_headers": {},
+      "status": 200,
+      "response": {
+        "items": [
+          {
+            "id": 6,
+            "consulta_clinica_id": 1,
+            "tipo_medicion": "AGUDEZA_VISUAL",
+            "ojo": "OD",
+            "fecha_medicion": "2026-12-09T10:00:00-04:00",
+            "valor_original": {
+              "snellen": "20/25",
+              "cualitativo": null,
+              "descripcion": null,
+              "valor": null,
+              "esfera": null,
+              "cilindro": null,
+              "eje": null
+            },
+            "valor_numerico": "0.09691",
+            "unidad": "SNELLEN",
+            "formato": "SNELLEN",
+            "metodo": "CARTILLA_SNELLEN",
+            "condicion_medicion": "SIN_CORRECCION",
+            "distancia_cm": "600.00",
+            "esfera": null,
+            "cilindro": null,
+            "eje": null,
+            "convencion_cilindro": null,
+            "observaciones_paciente": null,
+            "examen_id": 2,
+            "observaciones_profesionales": null,
+            "registrado_por": 2,
+            "visible_paciente": false,
+            "autorizado_por": null,
+            "fecha_autorizacion": null,
+            "estado": "VIGENTE",
+            "serie_version_id": "c33e90e3-020e-4ff0-a3c9-5ce111b6e160",
+            "numero_version": 2,
+            "corrige_a_id": 1,
+            "motivo_correccion": "Corrección sintética",
+            "revision": 1,
+            "fecha_creacion": "2026-12-09T01:21:56.604097-04:00",
+            "fecha_actualizacion": "2026-12-09T01:21:56.604097-04:00"
+          },
+          {
+            "id": 1,
+            "consulta_clinica_id": 1,
+            "tipo_medicion": "AGUDEZA_VISUAL",
+            "ojo": "OD",
+            "fecha_medicion": "2026-12-09T10:00:00-04:00",
+            "valor_original": {
+              "snellen": "20/40",
+              "cualitativo": null,
+              "descripcion": null,
+              "valor": null,
+              "esfera": null,
+              "cilindro": null,
+              "eje": null
+            },
+            "valor_numerico": "0.30103",
+            "unidad": "SNELLEN",
+            "formato": "SNELLEN",
+            "metodo": "CARTILLA_SNELLEN",
+            "condicion_medicion": "SIN_CORRECCION",
+            "distancia_cm": "600.00",
+            "esfera": null,
+            "cilindro": null,
+            "eje": null,
+            "convencion_cilindro": null,
+            "observaciones_paciente": "Observación compartida sintética",
+            "examen_id": 2,
+            "observaciones_profesionales": "Nota privada sintética",
+            "registrado_por": 2,
+            "visible_paciente": false,
+            "autorizado_por": null,
+            "fecha_autorizacion": null,
+            "estado": "REEMPLAZADA",
+            "serie_version_id": "c33e90e3-020e-4ff0-a3c9-5ce111b6e160",
+            "numero_version": 1,
+            "corrige_a_id": null,
+            "motivo_correccion": null,
+            "revision": 4,
+            "fecha_creacion": "2026-12-09T01:21:55.566743-04:00",
+            "fecha_actualizacion": "2026-12-09T01:21:56.599123-04:00"
+          }
+        ],
+        "total": 2,
+        "page": 1,
+        "page_size": 20
+      }
+    },
+    "revision_obsoleta": {
+      "method": "PATCH",
+      "path": "/historial-clinico/mediciones/1/visibilidad",
+      "request": {
+        "visible_paciente": true,
+        "revision_esperada": 1,
+        "motivo": "Revisión de prueba"
+      },
+      "query": {},
+      "request_headers": {},
+      "status": 409,
+      "response": {
+        "detail": "La medición cambió. Recargue antes de continuar"
+      }
+    },
+    "clave_conflictiva": {
+      "method": "POST",
+      "path": "/historial-clinico/consultas/1/mediciones",
+      "request": {
+        "fecha_medicion": "2026-12-09T10:00:00-04:00",
+        "mediciones": [
+          {
+            "tipo_medicion": "PRESION_INTRAOCULAR",
+            "ojo": "OI",
+            "unidad": "mmHg",
+            "metodo": "GOLDMANN",
+            "condicion_medicion": "NO_APLICA",
+            "valor_original": {
+              "valor": "15.50"
+            },
+            "valor_numerico": "15.50"
+          }
+        ]
+      },
+      "query": {},
+      "request_headers": {
+        "Idempotency-Key": "registro-1"
+      },
+      "status": 409,
+      "response": {
+        "detail": "Idempotency-Key ya usada con otra solicitud"
+      }
+    },
+    "valor_invalido": {
+      "method": "POST",
+      "path": "/historial-clinico/consultas/1/mediciones",
+      "request": {
+        "fecha_medicion": "2026-12-09T10:00:00-04:00",
+        "mediciones": [
+          {
+            "tipo_medicion": "PRESION_INTRAOCULAR",
+            "ojo": "OI",
+            "unidad": "mmHg",
+            "metodo": "GOLDMANN",
+            "condicion_medicion": "NO_APLICA",
+            "valor_original": {
+              "valor": "15.50"
+            },
+            "valor_numerico": "NaN"
+          }
+        ]
+      },
+      "query": {},
+      "request_headers": {
+        "Idempotency-Key": "invalido"
+      },
+      "status": 422,
+      "response": {
+        "detail": [
+          {
+            "loc": [
+              "body",
+              "mediciones",
+              0,
+              "valor_numerico"
+            ],
+            "msg": "Value error, Se requiere un decimal finito",
+            "type": "value_error"
+          }
+        ]
+      }
+    },
+    "consulta_ajena": {
+      "method": "GET",
+      "path": "/historial-clinico/mi-informacion/consultas/4/mediciones",
+      "request": null,
+      "query": {},
+      "request_headers": {},
+      "status": 404,
+      "response": {
+        "detail": "Recurso clínico no encontrado"
+      }
+    },
+    "otro_tenant": {
+      "method": "GET",
+      "path": "/historial-clinico/mis-mediciones",
+      "request": null,
+      "query": {},
+      "request_headers": {},
+      "status": 200,
+      "response": {
+        "items": [],
+        "total": 0,
+        "page": 1,
+        "page_size": 20
+      }
+    }
+  }
+}
