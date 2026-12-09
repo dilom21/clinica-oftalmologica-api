@@ -1112,6 +1112,3 @@ def test_rollback_de_reprogramacion_revierte_cita_turno_y_qr(db_turnos, monkeypa
     assert service.registrar_llegada(
         db_turnos, qr["qr_payload"], actor(20, "Recepcionista"), momento(8, 1),
     )["numero"] == 1
-
-
-\n
