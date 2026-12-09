@@ -444,8 +444,15 @@ def listar_citas(
 def obtener_cita_por_id(
     db: Session,
     cita_id: int,
+    *,
+    bloquear: bool = False,
 ):
-    return db.get(Cita, cita_id)
+    sentencia = select(Cita).where(Cita.id == cita_id)
+    if bloquear:
+        sentencia = sentencia.with_for_update().execution_options(
+            populate_existing=True,
+        )
+    return db.scalar(sentencia)
 
 
 def actualizar_cita(

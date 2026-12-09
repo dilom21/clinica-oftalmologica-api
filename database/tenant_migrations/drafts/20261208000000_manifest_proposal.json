@@ -1,0 +1,31 @@
+{
+  "status": "provisional_pending_miguel_coordination",
+  "version_candidate": "20261208000000",
+  "name": "turnos_digitales_qr",
+  "path_when_integrated": "versions/20261208000000_turnos_digitales.sql",
+  "sha256": "f732dde9da65ef730efb860d84781fd18f36e283b48099efb95f3cc70602d2f8",
+  "transaction": "runner",
+  "schema_version_candidate": "v10-sprint5-turnos-digitales",
+  "manifest_changes_after_approval": {
+    "append_migration_in_order": true,
+    "allowed_source_schema_versions_add": [
+      "v9-sprint5-revocacion-global-push"
+    ],
+    "add_schema_version_source_baseline": "v9-sprint5-revocacion-global-push",
+    "runner_expected_versions_append": "20261208000000",
+    "runner_baseline_ledger_versions_add": {
+      "v9-sprint5-revocacion-global-push": [
+        "20261007211200",
+        "20261007211247",
+        "20261019000000",
+        "20261031000000",
+        "20261116000000",
+        "20261117000000",
+        "20261121000000",
+        "20261122000000",
+        "20261123000000"
+      ]
+    }
+  },
+  "checksum_note": "SHA-256 of the draft SQL bytes; moving the file without editing preserves it. Recalculate before registration."
+}

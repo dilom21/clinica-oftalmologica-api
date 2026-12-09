@@ -37,6 +37,7 @@ from app.modules.notificaciones_push.repositories import (
     notificaciones as repo_notificaciones,
 )
 from app.modules.notificaciones_push.services import eventos_cita as servicio
+from app.modules.turnos_digitales.models.models import TurnoDigital
 
 AHORA = datetime.now(timezone.utc).replace(tzinfo=None)
 DIA = date.today() + timedelta(days=10)
@@ -206,6 +207,9 @@ def _crear_engine():
     with engine.begin() as conn:
         for ddl in DDL:
             conn.exec_driver_sql(ddl)
+        # La integración de citas consulta turnos aunque una cita no tenga uno.
+        # Este fixture modela el esquema posterior a la migración aditiva.
+        TurnoDigital.__table__.create(conn)
         conn.exec_driver_sql(
             "INSERT INTO rol VALUES "
             "(1,'Administrador',NULL,1,1,?),(4,'Paciente',NULL,1,0,?)",

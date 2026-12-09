@@ -16,6 +16,7 @@ from app.modules.gestion_usuarios_seguridad.repositories.repository import regis
 from app.modules.notificaciones_push.services import (
     eventos_cita as eventos_cita_notificaciones,
 )
+from app.modules.turnos_digitales.services import integraciones_citas
 
 
 def consultar_historial_clinico(db: Session, paciente_id: int) -> HistorialClinicoRespuesta:
@@ -182,7 +183,13 @@ def registrar_consulta_clinica(
 
     cita = None
     if datos.cita_id is not None:
-        cita = agenda_repo.obtener_cita_por_id(db, datos.cita_id)
+        # CU15 mantiene el orden de bloqueo cita -> turno usado por CU10 y
+        # por el check-in digital.
+        cita = agenda_repo.obtener_cita_por_id(
+            db,
+            datos.cita_id,
+            bloquear=True,
+        )
         if cita is None:
             raise HTTPException(
                 status_code=404, detail="Cita no encontrada",
@@ -216,6 +223,13 @@ def registrar_consulta_clinica(
             )
 
     try:
+        if cita is not None:
+            integraciones_citas.finalizar_turno_por_consulta(
+                db,
+                cita.id,
+                usuario,
+            )
+
         consulta = repo.crear_consulta_clinica(
             db,
             historial_clinico_id=historial.id,

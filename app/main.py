@@ -28,6 +28,7 @@ from app.modules.ia_predictiva.api.router import router as ia_predictiva_router
 from app.modules.notificaciones_push.api.router import (
     router as notificaciones_push_router,
 )
+from app.modules.turnos_digitales.api.router import router as turnos_digitales_router
 
 app = FastAPI(
     title="API Clínica Oftalmológica",
@@ -64,6 +65,7 @@ app.include_router(servicios_router)
 app.include_router(inventario_router)
 app.include_router(ia_predictiva_router)
 app.include_router(notificaciones_push_router)
+app.include_router(turnos_digitales_router)
 
 @app.get("/")
 def root():

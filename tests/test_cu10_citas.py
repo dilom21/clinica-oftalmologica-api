@@ -442,6 +442,13 @@ class TestReprogramarCitaCU10(unittest.TestCase):
     def _patches_base(self, disponibilidad=None):
         stack = ExitStack()
         stack.enter_context(
+            patch.object(
+                citas.integraciones_citas,
+                "sincronizar_reprogramacion_cita",
+                return_value=None,
+            )
+        )
+        stack.enter_context(
             patch.object(citas.repo, "obtener_cita_por_id", return_value=self.cita)
         )
         mock_dispo = stack.enter_context(
@@ -588,6 +595,20 @@ class TestEstadoCitaCU10(unittest.TestCase):
     def setUp(self):
         self.db = MagicMock()
         self.usuario = usuario_falso()
+        self.patch_estado = patch.object(
+            citas.integraciones_citas,
+            "sincronizar_cambio_estado_cita",
+            return_value=None,
+        )
+        self.patch_cancelar = patch.object(
+            citas.integraciones_citas,
+            "sincronizar_cancelacion_cita",
+            return_value=None,
+        )
+        self.patch_estado.start()
+        self.patch_cancelar.start()
+        self.addCleanup(self.patch_estado.stop)
+        self.addCleanup(self.patch_cancelar.stop)
 
     def test_cambiar_estado_valido_actualiza(self):
         cita = cita_falsa(cita_id=3, estado="PROGRAMADA")

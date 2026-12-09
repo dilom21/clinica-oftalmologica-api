@@ -4,7 +4,7 @@ Fixture SQLite en memoria propio: no se conecta a la BD compartida ni genera
 DDL desde los modelos SQLAlchemy.
 """
 
-from datetime import datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 from unittest.mock import MagicMock
 
 import pytest
@@ -23,6 +23,8 @@ from app.modules.gestion_historial_clinico.models.models import ConsultaClinica
 from app.modules.gestion_historial_clinico.repositories import repository as repo
 from app.modules.gestion_historial_clinico.services import service
 from app.modules.gestion_usuarios_seguridad.models.models import Bitacora
+from app.modules.turnos_digitales.models.models import TurnoDigital, TurnoEstado
+from app.modules.turnos_digitales.services import integraciones_citas
 
 
 URL = "/historial-clinico/consultas"
@@ -91,6 +93,17 @@ def _crear_esquema(engine):
             hora_inicio TIME NOT NULL, hora_fin TIME NOT NULL, motivo TEXT,
             observaciones TEXT, estado TEXT NOT NULL, canal TEXT,
             creado_por_usuario_id INTEGER REFERENCES usuario(id),
+            fecha_registro TIMESTAMP NOT NULL, fecha_actualizacion TIMESTAMP NOT NULL
+        )""",
+        """CREATE TABLE turno_digital (
+            id INTEGER PRIMARY KEY,
+            cita_id INTEGER NOT NULL UNIQUE REFERENCES cita(id) ON DELETE RESTRICT,
+            oftalmologo_id INTEGER NOT NULL REFERENCES oftalmologo(id) ON DELETE RESTRICT,
+            fecha DATE NOT NULL, numero INTEGER, estado VARCHAR(20) NOT NULL,
+            codigo_qr_hash VARCHAR(64) UNIQUE,
+            codigo_qr_expira_at TIMESTAMP, codigo_qr_usado_at TIMESTAMP,
+            llegada_at TIMESTAMP, llamado_at TIMESTAMP, inicio_at TIMESTAMP,
+            finalizacion_at TIMESTAMP, cancelacion_at TIMESTAMP,
             fecha_registro TIMESTAMP NOT NULL, fecha_actualizacion TIMESTAMP NOT NULL
         )""",
         """CREATE TABLE historial_clinico (
@@ -790,3 +803,145 @@ def test_consulta_no_rompe_historial_clinico(cliente_cu15):
     respuesta = cliente_cu15.get("/historial-clinico/1")
     assert respuesta.status_code == 200
     assert respuesta.json()["historial"]["id"] == 10
+
+
+def _crear_turno_cu15(db, estado, *, numero=None, codigo_qr_hash=None):
+    instante = datetime(2026, 9, 4, 8, 0, tzinfo=timezone.utc)
+    turno = TurnoDigital(
+        cita_id=5,
+        oftalmologo_id=1,
+        fecha=date(2026, 9, 4),
+        numero=numero,
+        estado=estado,
+        codigo_qr_hash=codigo_qr_hash,
+        codigo_qr_expira_at=instante + timedelta(minutes=5) if codigo_qr_hash else None,
+        llegada_at=instante if numero is not None else None,
+        llamado_at=instante + timedelta(minutes=2) if estado in {"LLAMADO", "EN_ATENCION"} else None,
+        inicio_at=instante + timedelta(minutes=3) if estado == "EN_ATENCION" else None,
+        fecha_registro=instante,
+        fecha_actualizacion=instante,
+    )
+    db.add(turno)
+    if estado in {"EN_ESPERA", "LLAMADO", "EN_ATENCION"}:
+        db.get(Cita, 5).estado = "EN_ESPERA"
+    db.commit()
+    return turno
+
+
+def _datos_consulta_cu15():
+    from app.modules.gestion_historial_clinico.schemas.schemas import ConsultaClinicaCrear
+
+    return ConsultaClinicaCrear(historial_clinico_id=10, cita_id=5)
+
+
+def test_cu15_finaliza_turno_en_atencion_sin_cambiar_marcas_previas(
+    cliente_cu15, db_cu15,
+):
+    _crear_turno_cu15(db_cu15, TurnoEstado.EN_ATENCION.value, numero=7)
+    llegada = datetime(2026, 9, 4, 8, 0, tzinfo=timezone.utc)
+    llamado = datetime(2026, 9, 4, 8, 2, tzinfo=timezone.utc)
+    inicio = datetime(2026, 9, 4, 8, 3, tzinfo=timezone.utc)
+    turno = db_cu15.query(TurnoDigital).one()
+    turno.llegada_at, turno.llamado_at, turno.inicio_at = llegada, llamado, inicio
+    db_cu15.commit()
+
+    autenticar(cliente_cu15, USUARIO_OFTALMOLOGO)
+    respuesta = cliente_cu15.post(URL, json=DATOS)
+    assert respuesta.status_code == 201
+
+    db_cu15.expire_all()
+    turno = db_cu15.query(TurnoDigital).one()
+    assert turno.estado == TurnoEstado.ATENDIDO.value
+    assert turno.finalizacion_at is not None
+    assert turno.llegada_at.replace(tzinfo=timezone.utc) == llegada
+    assert turno.llamado_at.replace(tzinfo=timezone.utc) == llamado
+    assert turno.inicio_at.replace(tzinfo=timezone.utc) == inicio
+    assert estado_cita(db_cu15, 5) == "ATENDIDA"
+
+
+@pytest.mark.parametrize("estado", [TurnoEstado.EN_ESPERA.value, TurnoEstado.LLAMADO.value])
+def test_cu15_rechaza_turno_que_no_inicio_atencion(
+    cliente_cu15, db_cu15, estado,
+):
+    _crear_turno_cu15(db_cu15, estado, numero=7)
+    autenticar(cliente_cu15, USUARIO_OFTALMOLOGO)
+
+    respuesta = cliente_cu15.post(URL, json=DATOS)
+    assert respuesta.status_code == 409
+    assert repo.obtener_consulta_por_cita_id(db_cu15, 5) is None
+    assert db_cu15.query(TurnoDigital).one().estado == estado
+    assert estado_cita(db_cu15, 5) == "EN_ESPERA"
+
+
+def test_cu15_cierra_qr_pendiente_sin_inventar_llegada(cliente_cu15, db_cu15):
+    _crear_turno_cu15(
+        db_cu15,
+        TurnoEstado.PENDIENTE_CHECKIN.value,
+        codigo_qr_hash="a" * 64,
+    )
+    autenticar(cliente_cu15, USUARIO_OFTALMOLOGO)
+
+    respuesta = cliente_cu15.post(URL, json=DATOS)
+    assert respuesta.status_code == 201
+
+    db_cu15.expire_all()
+    turno = db_cu15.query(TurnoDigital).one()
+    assert turno.estado == TurnoEstado.CANCELADO.value
+    assert turno.codigo_qr_hash is None
+    assert turno.numero is None
+    assert turno.llegada_at is None
+    assert turno.llamado_at is None
+    assert turno.inicio_at is None
+    assert estado_cita(db_cu15, 5) == "ATENDIDA"
+
+
+def test_cu15_rollback_si_falla_el_registro_de_consulta_despues_del_turno(
+    db_cu15, monkeypatch,
+):
+    from app.modules.gestion_usuarios_seguridad.models.models import Usuario
+
+    _crear_turno_cu15(db_cu15, TurnoEstado.EN_ATENCION.value, numero=7)
+
+    def fallar(*_args, **_kwargs):
+        raise RuntimeError("fallo de consulta")
+
+    monkeypatch.setattr(repo, "crear_consulta_clinica", fallar)
+    with pytest.raises(RuntimeError, match="fallo de consulta"):
+        service.registrar_consulta_clinica(
+            db_cu15,
+            _datos_consulta_cu15(),
+            db_cu15.get(Usuario, 7),
+        )
+
+    db_cu15.expire_all()
+    assert repo.obtener_consulta_por_cita_id(db_cu15, 5) is None
+    assert db_cu15.query(TurnoDigital).one().estado == TurnoEstado.EN_ATENCION.value
+    assert db_cu15.query(TurnoDigital).one().finalizacion_at is None
+    assert estado_cita(db_cu15, 5) == "EN_ESPERA"
+
+
+def test_cu15_rollback_si_falla_la_actualizacion_del_turno(db_cu15, monkeypatch):
+    from app.modules.gestion_usuarios_seguridad.models.models import Usuario
+
+    _crear_turno_cu15(db_cu15, TurnoEstado.EN_ATENCION.value, numero=7)
+
+    def fallar_auditoria_turno(*_args, **_kwargs):
+        raise RuntimeError("fallo al auditar turno")
+
+    monkeypatch.setattr(
+        integraciones_citas,
+        "registrar_bitacora",
+        fallar_auditoria_turno,
+    )
+    with pytest.raises(RuntimeError, match="fallo al auditar turno"):
+        service.registrar_consulta_clinica(
+            db_cu15,
+            _datos_consulta_cu15(),
+            db_cu15.get(Usuario, 7),
+        )
+
+    db_cu15.expire_all()
+    assert repo.obtener_consulta_por_cita_id(db_cu15, 5) is None
+    assert db_cu15.query(TurnoDigital).one().estado == TurnoEstado.EN_ATENCION.value
+    assert db_cu15.query(TurnoDigital).one().finalizacion_at is None
+    assert estado_cita(db_cu15, 5) == "EN_ESPERA"

@@ -66,6 +66,17 @@ DDL = [
         motivo TEXT, observaciones TEXT, estado TEXT NOT NULL, canal TEXT,
         creado_por_usuario_id INTEGER REFERENCES usuario(id),
         fecha_registro TIMESTAMP NOT NULL, fecha_actualizacion TIMESTAMP NOT NULL)""",
+    """CREATE TABLE turno_digital (
+        id INTEGER PRIMARY KEY,
+        cita_id INTEGER NOT NULL UNIQUE REFERENCES cita(id) ON DELETE RESTRICT,
+        oftalmologo_id INTEGER NOT NULL REFERENCES oftalmologo(id) ON DELETE RESTRICT,
+        fecha DATE NOT NULL, numero INTEGER, estado VARCHAR(20) NOT NULL,
+        codigo_qr_hash VARCHAR(64) UNIQUE,
+        codigo_qr_expira_at TIMESTAMP, codigo_qr_usado_at TIMESTAMP,
+        llegada_at TIMESTAMP, llamado_at TIMESTAMP, inicio_at TIMESTAMP,
+        finalizacion_at TIMESTAMP, cancelacion_at TIMESTAMP,
+        fecha_registro TIMESTAMP NOT NULL, fecha_actualizacion TIMESTAMP NOT NULL
+    )""",
     """CREATE TABLE bitacora (
         id INTEGER PRIMARY KEY, usuario_id INTEGER REFERENCES usuario(id),
         fecha_hora TIMESTAMP NOT NULL, ip TEXT, accion TEXT NOT NULL,

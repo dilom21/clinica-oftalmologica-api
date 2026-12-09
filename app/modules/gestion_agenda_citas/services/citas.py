@@ -22,6 +22,7 @@ from app.modules.gestion_usuarios_seguridad.repositories.repository import (
 from app.modules.notificaciones_push.services import (
     eventos_cita as eventos_cita_notificaciones,
 )
+from app.modules.turnos_digitales.services import integraciones_citas
 
 
 # =========================================================
@@ -130,8 +131,10 @@ def _obtener_oftalmologo_activo(
 def _obtener_cita(
     db: Session,
     cita_id: int,
+    *,
+    bloquear: bool = False,
 ):
-    cita = repo.obtener_cita_por_id(db, cita_id)
+    cita = repo.obtener_cita_por_id(db, cita_id, bloquear=bloquear)
 
     if not cita:
         raise HTTPException(
@@ -365,7 +368,7 @@ def reprogramar_cita(
     (hora_inicio + `DURACION_CITA_MINUTOS`) y se vuelve a validar la
     disponibilidad con la lógica de CU09 antes de actualizar.
     """
-    cita = _obtener_cita(db, cita_id)
+    cita = _obtener_cita(db, cita_id, bloquear=True)
 
     if _es_paciente(usuario):
         paciente_autenticado = _obtener_paciente_autenticado(db, usuario)
@@ -438,6 +441,13 @@ def reprogramar_cita(
             observaciones=nuevas_observaciones,
         )
 
+        if hubo_cambio_agenda:
+            integraciones_citas.sincronizar_reprogramacion_cita(
+                db,
+                cita,
+                usuario,
+            )
+
         registrar_bitacora(
             db=db,
             usuario_id=getattr(usuario, "id", None),
@@ -482,7 +492,7 @@ def cambiar_estado_cita(
     Un paciente solo puede CANCELAR sus propias citas; no puede administrar
     estados (CONFIRMADA, EN_ESPERA, ATENDIDA, etc.).
     """
-    cita = _obtener_cita(db, cita_id)
+    cita = _obtener_cita(db, cita_id, bloquear=True)
     estado_normalizado = _validar_estado_cita(estado)
 
     if _es_paciente(usuario):
@@ -498,12 +508,22 @@ def cambiar_estado_cita(
                 detail="Los pacientes solo pueden cancelar sus propias citas",
             )
 
-    if cita.estado == estado_normalizado:
-        return cita
-
     estado_anterior = cita.estado
 
     try:
+        # Incluye cambios repetidos de estado: repara una eventual divergencia
+        # histórica sin volver a emitir eventos de estado.
+        integraciones_citas.sincronizar_cambio_estado_cita(
+            db,
+            cita,
+            estado_normalizado,
+            usuario,
+        )
+        if cita.estado == estado_normalizado:
+            db.commit()
+            db.refresh(cita)
+            return cita
+
         cita = repo.actualizar_estado_cita(
             db,
             cita,
@@ -549,7 +569,7 @@ def cancelar_cita(
 
     Un paciente solo puede cancelar citas propias.
     """
-    cita = _obtener_cita(db, cita_id)
+    cita = _obtener_cita(db, cita_id, bloquear=True)
 
     if _es_paciente(usuario):
         paciente_autenticado = _obtener_paciente_autenticado(db, usuario)
@@ -559,12 +579,19 @@ def cancelar_cita(
                 detail="Cita no encontrada",
             )
 
-    if cita.estado == ESTADO_CITA_CANCELADA:
-        return cita
-
     estado_anterior = cita.estado
 
     try:
+        integraciones_citas.sincronizar_cancelacion_cita(
+            db,
+            cita,
+            usuario,
+        )
+        if cita.estado == ESTADO_CITA_CANCELADA:
+            db.commit()
+            db.refresh(cita)
+            return cita
+
         cita = repo.actualizar_estado_cita(
             db,
             cita,
