@@ -90,6 +90,7 @@ class ConsultaClinicaCrear(BaseModel):
 
 
 class ConsultaClinicaRespuesta(BaseModel):
+    es_consulta_propia: bool = False
     id: int
     historial_clinico_id: int
     cita_id: int | None

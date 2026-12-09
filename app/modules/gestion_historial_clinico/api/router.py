@@ -121,6 +121,18 @@ def registrar_consulta_clinica(
     return service.registrar_consulta_clinica(db, datos, usuario)
 
 
+def _contexto_consulta(consulta, usuario):
+    from app.core.dependencies import nombre_rol_actual
+    respuesta = ConsultaClinicaRespuesta.model_validate(consulta)
+    respuesta.es_consulta_propia = bool(
+        usuario.estado and usuario.rol and usuario.rol.estado
+        and nombre_rol_actual(usuario) == "oftalmologo"
+        and consulta.oftalmologo and consulta.oftalmologo.estado
+        and consulta.oftalmologo.usuario_id == usuario.id
+    )
+    return respuesta
+
+
 @router.get("/consultas", response_model=list[ConsultaClinicaRespuesta])
 def listar_consultas_clinicas(
     historial_clinico_id: int | None = Query(default=None, gt=0, le=2**63 - 1),
@@ -129,12 +141,13 @@ def listar_consultas_clinicas(
     db: Session = Depends(get_db),
     _usuario=Depends(permiso_historial_clinico),
 ):
-    return service.listar_consultas_clinicas(
+    consultas = service.listar_consultas_clinicas(
         db,
         historial_clinico_id=historial_clinico_id,
         paciente_id=paciente_id,
         oftalmologo_id=oftalmologo_id,
     )
+    return [_contexto_consulta(consulta, _usuario) for consulta in consultas]
 
 
 @router.get(
@@ -145,7 +158,7 @@ def consultar_consulta_clinica(
     db: Session = Depends(get_db),
     _usuario=Depends(permiso_historial_clinico),
 ):
-    return service.consultar_consulta_clinica(db, consulta_id)
+    return _contexto_consulta(service.consultar_consulta_clinica(db, consulta_id), _usuario)
 
 
 @router.get("/{paciente_id}", response_model=HistorialClinicoRespuesta)

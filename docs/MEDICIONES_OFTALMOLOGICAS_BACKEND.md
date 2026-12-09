@@ -209,3 +209,13 @@ PostgreSQL). La regresión de lista de espera incluye sus 12 casos opt-in de
 PostgreSQL. Las ejecuciones se superponen y sus conteos se informan por separado.
 La suite general comenzó antes de los últimos ajustes de evolución y
 verificación de columnas. La focalizada final cubrió la versión entregada.
+
+## Corrección de integración profesional
+
+Los GET de consultas clínicas incluyen es_consulta_propia, calculado en el
+servidor con usuario/rol y perfil de oftalmólogo activos y coincidencia del
+usuario responsable. Angular lo combina con los permisos de mediciones para
+mostrar escrituras. La consulta de agenda deja de ser requisito accidental.
+El indicador es contexto de presentación; los servicios de escritura siguen
+validando perfil, permiso, propiedad y vigencia en cada operación.
+La regresión CU13/CU15/CU18/CU25 aprobó 147 pruebas en esta corrección.

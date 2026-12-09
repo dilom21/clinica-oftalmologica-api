@@ -304,7 +304,7 @@ def test_post_registra_consulta_y_bitacora(cliente_cu15, db_cu15):
     assert set(datos) == {
         "id", "historial_clinico_id", "cita_id", "oftalmologo",
         "fecha_consulta", "motivo_consulta", "anamnesis", "observaciones",
-        "estado",
+        "estado", "es_consulta_propia",
     }
     assert datos["historial_clinico_id"] == 10
     assert datos["cita_id"] == 5
@@ -790,3 +790,12 @@ def test_consulta_no_rompe_historial_clinico(cliente_cu15):
     respuesta = cliente_cu15.get("/historial-clinico/1")
     assert respuesta.status_code == 200
     assert respuesta.json()["historial"]["id"] == 10
+
+
+def test_contexto_consulta_propia_sin_permiso_de_agenda(cliente_cu15):
+    autenticar(cliente_cu15, USUARIO_OFTALMOLOGO)
+    respuesta = cliente_cu15.get(URL)
+    assert respuesta.status_code == 200
+    assert respuesta.json()
+    assert all(c["es_consulta_propia"] for c in respuesta.json())
+    assert cliente_cu15.get(f"{URL}/500").json()["es_consulta_propia"] is True
