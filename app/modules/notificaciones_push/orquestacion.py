@@ -56,6 +56,9 @@ from app.modules.notificaciones_push.services.recordatorios import (
     ResultadoRecordatorios,
     generar_recordatorios,
 )
+from app.modules.notificaciones_push.services.recordatorios_medicamentos import (
+    generar_recordatorios_medicamentos,
+)
 from app.modules.notificaciones_push.worker import (
     ejecutar_revocaciones_tenant,
     ejecutar_worker_tenant,
@@ -434,6 +437,11 @@ def ejecutar_ciclo_tenant(
             resultado.recordatorios = generar_recordatorios(
                 sesiones.db, politica=config.recordatorios, reloj=reloj,
             )
+
+        # Canal independiente de medicamentos. La tarea comprueba las tablas
+        # candidatas y se mantiene inerte en tenants que aún no recibieron la
+        # migración; no cambia la política ni la cola de recordatorios de citas.
+        generar_recordatorios_medicamentos(sesiones.db, reloj=reloj)
 
         # 4. Entregas FCM. El worker no abre Control Plane.
         resultado.entregas = ejecutar_worker_tenant(

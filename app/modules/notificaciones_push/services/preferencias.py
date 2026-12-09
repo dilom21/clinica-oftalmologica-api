@@ -24,7 +24,7 @@ from app.modules.notificaciones_push.schemas.http import (
 
 MENSAJE_PREFERENCIAS_NO_DISPONIBLE = "No se pudieron actualizar las preferencias"
 
-# Valores por defecto del modelo (server_default = TRUE para cada canal).
+# Valores por defecto del modelo; el nuevo canal de medicamentos es opt-in.
 CAMPOS_PREFERENCIA = (
     "push_habilitado",
     "citas_creadas",
@@ -32,6 +32,7 @@ CAMPOS_PREFERENCIA = (
     "citas_reprogramadas",
     "citas_canceladas",
     "recordatorios",
+    "recordatorios_medicamentos",
 )
 
 # Fase 3C.5: preferencia especifica por tipo de notificacion. El modelo real
@@ -44,6 +45,7 @@ PREFERENCIA_POR_TIPO = {
     "CITA_REPROGRAMADA": "citas_reprogramadas",
     "CITA_CANCELADA": "citas_canceladas",
     "RECORDATORIO_CITA": "recordatorios",
+    "RECORDATORIO_MEDICAMENTO": "recordatorios_medicamentos",
 }
 
 
@@ -57,7 +59,7 @@ def push_permitido(
     (todos los canales ``TRUE``). La bandeja in-app no depende de esto.
     """
     if preferencia is None:
-        return True
+        return str(tipo or "").strip().upper() != "RECORDATORIO_MEDICAMENTO"
     if not bool(getattr(preferencia, "push_habilitado", True)):
         return False
     campo = PREFERENCIA_POR_TIPO.get(str(tipo or "").strip().upper())
@@ -76,7 +78,10 @@ def _respuesta(
 ) -> PreferenciasRespuesta:
     if preferencia is None:
         return PreferenciasRespuesta(
-            **{campo: True for campo in CAMPOS_PREFERENCIA},
+            **{
+                campo: campo != "recordatorios_medicamentos"
+                for campo in CAMPOS_PREFERENCIA
+            },
             fecha_actualizacion=None,
         )
     return PreferenciasRespuesta(

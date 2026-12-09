@@ -33,6 +33,7 @@ from datetime import datetime, timedelta, timezone
 from typing import Callable
 
 from sqlalchemy.exc import IntegrityError
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.modules.gestion_agenda_citas.models.models import Cita
@@ -60,6 +61,10 @@ from app.modules.notificaciones_push.services.revocaciones import (
 from app.modules.notificaciones_push.services.recordatorios import (
     huella_horario,
     interpretar_clave_recordatorio,
+)
+from app.modules.seguimiento_tratamientos import config as config_seguimiento
+from app.modules.seguimiento_tratamientos.models.models import (
+    AplicacionProgramada, SeguimientoTratamiento,
 )
 
 MAXIMO_LOTE = 100
@@ -260,6 +265,58 @@ def _procesar_una(
             and usuario is not None and bool(usuario.estado)
             and usuario.id == notificacion.usuario_id
         )
+    elif notificacion is not None and notificacion.tipo == "RECORDATORIO_MEDICAMENTO":
+        partes = notificacion.evento_clave.split(":")
+        aplicacion_id = None
+        if len(partes) == 2 and partes[0] == "recordatorio-medicamento" and partes[1].isdigit():
+            aplicacion_id = int(partes[1])
+        aplicacion = db.get(AplicacionProgramada, aplicacion_id) if aplicacion_id else None
+        seguimiento = (
+            db.get(SeguimientoTratamiento, aplicacion.seguimiento_id)
+            if aplicacion is not None else None
+        )
+        paciente_usuario_id = None
+        vigente = False
+        if aplicacion is not None and seguimiento is not None:
+            from zoneinfo import ZoneInfo
+            from app.modules.gestion_historial_clinico.models.models import (
+                ConsultaClinica, DetalleReceta, HistorialClinico, Receta,
+            )
+            fila = db.execute(
+                select(
+                    Paciente.usuario_id, Usuario.estado, Paciente.estado,
+                    HistorialClinico.estado, ConsultaClinica.estado, Receta.estado,
+                )
+                .join(HistorialClinico, HistorialClinico.paciente_id == Paciente.id)
+                .join(ConsultaClinica, ConsultaClinica.historial_clinico_id == HistorialClinico.id)
+                .join(Receta, Receta.consulta_clinica_id == ConsultaClinica.id)
+                .join(DetalleReceta, DetalleReceta.receta_id == Receta.id)
+                .join(Usuario, Usuario.id == Paciente.usuario_id)
+                .where(DetalleReceta.id == seguimiento.detalle_receta_id)
+            ).one_or_none()
+            paciente_usuario_id = fila[0] if fila else None
+            programado = aplicacion.instante_programado
+            if programado.tzinfo is None:
+                programado = programado.replace(tzinfo=timezone.utc)
+            else:
+                programado = programado.astimezone(timezone.utc)
+            limite_edad = programado + timedelta(
+                minutes=config_seguimiento.MAX_RETRASO_RECORDATORIO_MINUTOS,
+            )
+            try:
+                zona = ZoneInfo(seguimiento.zona_horaria)
+                dentro_periodo = ahora.astimezone(zona).date() <= seguimiento.fecha_fin
+            except Exception:
+                dentro_periodo = False
+            vigente = bool(
+                fila and all(bool(valor) for valor in fila[1:])
+                and paciente_usuario_id == notificacion.usuario_id
+                and seguimiento.estado == "ACTIVO"
+                and ahora <= limite_edad
+                and dentro_periodo
+                and aplicacion.estado == "PENDIENTE"
+            )
+        contexto["recordatorio_vigente"] = vigente
     else:
         contexto["recordatorio_vigente"] = True
     # Cierra la lectura antes de la llamada de red: FCM nunca corre dentro de

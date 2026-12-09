@@ -26,6 +26,7 @@ TipoNotificacion = Literal[
     "CITA_REPROGRAMADA",
     "CITA_CANCELADA",
     "RECORDATORIO_CITA",
+    "RECORDATORIO_MEDICAMENTO",
     "ACTUALIZACION_OPERATIVA",
 ]
 TipoEventoCita = Literal[
@@ -158,6 +159,7 @@ class PreferenciaNotificacionActualizacion(_Persistencia):
     citas_reprogramadas: bool | None = None
     citas_canceladas: bool | None = None
     recordatorios: bool | None = None
+    recordatorios_medicamentos: bool | None = None
 
     def cambios(self) -> dict[str, bool]:
         return {
@@ -176,6 +178,7 @@ class PreferenciaNotificacionVista(_Persistencia):
     citas_reprogramadas: bool
     citas_canceladas: bool
     recordatorios: bool
+    recordatorios_medicamentos: bool = False
     fecha_actualizacion: datetime
 
 

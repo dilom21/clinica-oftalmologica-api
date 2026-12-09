@@ -103,6 +103,7 @@ class PreferenciasRespuesta(_Http):
     citas_reprogramadas: bool
     citas_canceladas: bool
     recordatorios: bool
+    recordatorios_medicamentos: bool = False
     fecha_actualizacion: datetime | None = None
 
 
@@ -115,6 +116,7 @@ class PreferenciasActualizacionRequest(_Http):
     citas_reprogramadas: StrictBool | None = None
     citas_canceladas: StrictBool | None = None
     recordatorios: StrictBool | None = None
+    recordatorios_medicamentos: StrictBool | None = None
 
     def cambios(self) -> dict[str, bool]:
         return {

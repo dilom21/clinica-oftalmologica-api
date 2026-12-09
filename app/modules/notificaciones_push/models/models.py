@@ -48,6 +48,7 @@ TIPOS_NOTIFICACION = (
     "CITA_REPROGRAMADA",
     "CITA_CANCELADA",
     "RECORDATORIO_CITA",
+    "RECORDATORIO_MEDICAMENTO",
     "ACTUALIZACION_OPERATIVA",
 )
 
@@ -334,6 +335,11 @@ class PreferenciaNotificacion(Base):
     )
     recordatorios: Mapped[bool] = mapped_column(
         Boolean, nullable=False, server_default=text("TRUE"),
+    )
+    # Consentimiento independiente; los tratamientos no reutilizan el canal
+    # de recordatorios de citas y quedan desactivados por defecto.
+    recordatorios_medicamentos: Mapped[bool] = mapped_column(
+        Boolean, nullable=False, server_default=text("FALSE"),
     )
     fecha_actualizacion: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), nullable=False,

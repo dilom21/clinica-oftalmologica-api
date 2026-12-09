@@ -147,6 +147,7 @@ DDL = [
         citas_reprogramadas BOOLEAN NOT NULL DEFAULT 1,
         citas_canceladas BOOLEAN NOT NULL DEFAULT 1,
         recordatorios BOOLEAN NOT NULL DEFAULT 1,
+        recordatorios_medicamentos BOOLEAN NOT NULL DEFAULT 0,
         fecha_actualizacion TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
         CONSTRAINT uq_preferencia_notificacion_usuario UNIQUE (usuario_id)
     )""",
